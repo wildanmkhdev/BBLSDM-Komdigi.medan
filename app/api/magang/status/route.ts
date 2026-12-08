@@ -1,24 +1,39 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
+import { auth } from "@/auth";
 
 /**
- * GET /api/magang/status?email=mahasiswa@example.com
- * Mengecek status pendaftaran magang berdasarkan email pendaftar.
+ * GET /api/magang/status
+ * Mengecek status pendaftaran magang milik akun yang sedang login.
+ * Parameter `email` hanya boleh berisi email akun tersebut.
  */
 export async function GET(request: Request) {
   try {
-    const { searchParams } = new URL(request.url);
-    const email = searchParams.get("email");
+    const session = await auth();
 
-    if (!email) {
+    if (!session?.user?.email) {
       return NextResponse.json(
-        { success: false, error: "Parameter email wajib diisi (contoh: ?email=nama@domain.com)" },
-        { status: 400 }
+        { success: false, error: "Silakan masuk terlebih dahulu." },
+        { status: 401 }
+      );
+    }
+
+    const sessionEmail = session.user.email.trim().toLowerCase();
+    const { searchParams } = new URL(request.url);
+    const requestedEmail = searchParams.get("email");
+
+    if (requestedEmail && requestedEmail.trim().toLowerCase() !== sessionEmail) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: "Anda hanya dapat melihat status pendaftaran milik akun sendiri.",
+        },
+        { status: 403 }
       );
     }
 
     const application = await prisma.pendaftaranMagang.findFirst({
-      where: { email: email.trim() },
+      where: { email: { equals: sessionEmail, mode: "insensitive" } },
       orderBy: { createdAt: "desc" },
       include: {
         proposal: {
@@ -40,7 +55,7 @@ export async function GET(request: Request) {
 
     if (!application) {
       return NextResponse.json(
-        { success: false, error: `Pendaftaran dengan email '${email}' tidak ditemukan` },
+        { success: false, error: "Pendaftaran untuk akun ini tidak ditemukan." },
         { status: 404 }
       );
     }

@@ -5,12 +5,14 @@ import { revalidatePath } from "next/cache";
 import { socialMediaPostSchema, type SocialMediaPostFormData } from "@/validations/sosialMedia";
 import { Prisma } from "@prisma/client";
 import { z } from "zod";
+import { assertWriter, authorizeWriter } from "@/lib/authz";
 
 export type SafeSocialMediaPost = Prisma.SocialMediaPostGetPayload<Record<string, never>>;
 
 // ─── READ ───────────────────────────────────────────────────────────────────────
 
 export async function getSocialMediaPosts(): Promise<SafeSocialMediaPost[]> {
+  await assertWriter();
   try {
     return await prisma.socialMediaPost.findMany({
       orderBy: { createdAt: "desc" },
@@ -34,6 +36,7 @@ export async function getPublishedSocialMediaPosts(): Promise<SafeSocialMediaPos
 }
 
 export async function getSocialMediaPostById(id: string): Promise<SafeSocialMediaPost | null> {
+  await assertWriter();
   try {
     return await prisma.socialMediaPost.findUnique({
       where: { id },
@@ -47,6 +50,8 @@ export async function getSocialMediaPostById(id: string): Promise<SafeSocialMedi
 // ─── CREATE ─────────────────────────────────────────────────────────────────────
 
 export async function createSocialMediaPost(data: SocialMediaPostFormData) {
+  const denied = await authorizeWriter();
+  if (denied) return denied;
   try {
     const validated = socialMediaPostSchema.parse(data);
 
@@ -75,6 +80,8 @@ export async function createSocialMediaPost(data: SocialMediaPostFormData) {
 // ─── UPDATE ─────────────────────────────────────────────────────────────────────
 
 export async function updateSocialMediaPost(id: string, data: SocialMediaPostFormData) {
+  const denied = await authorizeWriter();
+  if (denied) return denied;
   try {
     const validated = socialMediaPostSchema.parse(data);
 
@@ -104,6 +111,8 @@ export async function updateSocialMediaPost(id: string, data: SocialMediaPostFor
 // ─── TOGGLE STATUS ──────────────────────────────────────────────────────────────
 
 export async function toggleSocialMediaPostStatus(id: string, isActive: boolean) {
+  const denied = await authorizeWriter();
+  if (denied) return denied;
   try {
     await prisma.socialMediaPost.update({
       where: { id },
@@ -121,6 +130,8 @@ export async function toggleSocialMediaPostStatus(id: string, isActive: boolean)
 // ─── DELETE ─────────────────────────────────────────────────────────────────────
 
 export async function deleteSocialMediaPost(id: string) {
+  const denied = await authorizeWriter();
+  if (denied) return denied;
   try {
     await prisma.socialMediaPost.delete({
       where: { id },

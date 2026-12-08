@@ -3,10 +3,14 @@
 import prisma from "@/lib/prisma";
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
+import { assertWriter, authorizeWriter, getCurrentUser } from "@/lib/authz";
 
 const magangSubmitSchema = z.object({
   fullName: z.string().min(3, "Nama lengkap minimal 3 karakter"),
-  email: z.string().email("Format email tidak valid"),
+  email: z
+    .string()
+    .email("Format email tidak valid")
+    .transform((value) => value.trim().toLowerCase()),
   phone: z.string().min(8, "Nomor telepon minimal 8 karakter"),
   institution: z.string().min(2, "Nama institusi/sekolah minimal 2 karakter"),
   major: z.string().min(2, "Jurusan/prodi wajib diisi"),
@@ -18,28 +22,9 @@ const magangSubmitSchema = z.object({
 
 export async function getMagangInfo() {
   try {
-    let info = await prisma.magangInfo.findFirst({
+    const info = await prisma.magangInfo.findFirst({
       where: { id: 1 },
     });
-
-    if (!info) {
-      // Seed default record if not exists
-      info = await prisma.magangInfo.create({
-        data: {
-          id: 1,
-          description: "Program magang di BBLSDM Komdigi Medan memberikan kesempatan belajar langsung di bidang komunikasi, informatika, dan digital.",
-          requirements: "1. Mahasiswa aktif minimal semester 5\n2. Surat pengantar dari Kampus/Sekolah\n3. Transkrip Nilai terakhir",
-          procedure: JSON.stringify([
-            { step: 1, title: "Isi Formulir", description: "Lengkapi formulir pendaftaran magang online di bawah ini." },
-            { step: 2, title: "Verifikasi Berkas", description: "Tim kami akan memverifikasi kelengkapan dan keabsahan berkas Anda." },
-            { step: 3, title: "Seleksi", description: "Proses seleksi administrasi dan/atau wawancara jika diperlukan." },
-            { step: 4, title: "Pengumuman", description: "Hasil seleksi diumumkan melalui email dan website resmi." },
-            { step: 5, title: "Mulai Magang", description: "Lapor diri ke kantor BBLSDM sesuai jadwal yang ditentukan." },
-          ]),
-          isOpen: true,
-        },
-      });
-    }
 
     return info;
   } catch (error) {
@@ -54,6 +39,8 @@ export async function updateMagangInfo(formData: {
   procedureJson: string;
   isOpen: boolean;
 }) {
+  const denied = await authorizeWriter();
+  if (denied) return denied;
   try {
     await prisma.magangInfo.upsert({
       where: { id: 1 },
@@ -72,6 +59,7 @@ export async function updateMagangInfo(formData: {
       },
     });
     revalidatePath("/layanan/magang");
+    revalidatePath("/admin/magang");
     return { success: true };
   } catch (error) {
     console.error("Error updating magang info:", error);
@@ -81,7 +69,55 @@ export async function updateMagangInfo(formData: {
 
 export async function submitPendaftaranMagang(data: z.infer<typeof magangSubmitSchema>) {
   try {
+    const user = await getCurrentUser();
+
+    if (!user?.id || user.status !== "ACTIVE" || !user.email) {
+      return {
+        success: false,
+        error: "Silakan masuk ke akun Anda sebelum mendaftar magang.",
+      };
+    }
+
     const validated = magangSubmitSchema.parse(data);
+    const normalizedEmail = validated.email.trim().toLowerCase();
+
+    if (normalizedEmail !== user.email.trim().toLowerCase()) {
+      return {
+        success: false,
+        error: "Email pendaftaran harus sama dengan email akun yang sedang masuk.",
+      };
+    }
+
+    const info = await prisma.magangInfo.findUnique({ where: { id: 1 } });
+    if (info && !info.isOpen) {
+      return {
+        success: false,
+        error: "Pendaftaran magang sedang ditutup.",
+      };
+    }
+
+    if (!validated.proposalId) {
+      return {
+        success: false,
+        error: "Wajib mengunggah Surat Pengantar (PDF) dari Kampus/Sekolah.",
+      };
+    }
+
+    const proposal = await prisma.media.findUnique({
+      where: { id: validated.proposalId },
+      select: { id: true, mimeType: true, uploadedBy: true },
+    });
+
+    if (
+      !proposal ||
+      proposal.mimeType !== "application/pdf" ||
+      proposal.uploadedBy !== user.id
+    ) {
+      return {
+        success: false,
+        error: "Berkas Surat Pengantar tidak valid. Silakan unggah ulang.",
+      };
+    }
 
     // Map selected period string to start/end dates
     let periodStart = new Date("2026-08-01");
@@ -95,10 +131,26 @@ export async function submitPendaftaranMagang(data: z.infer<typeof magangSubmitS
       periodEnd = new Date("2027-04-30");
     }
 
+    const existingApplication = await prisma.pendaftaranMagang.findFirst({
+      where: {
+        email: normalizedEmail,
+        status: { in: ["PENDING", "ACCEPTED"] },
+      },
+      select: { id: true },
+    });
+
+    if (existingApplication) {
+      return {
+        success: false,
+        error:
+          "Email ini sudah memiliki pendaftaran magang yang sedang diproses atau diterima.",
+      };
+    }
+
     const application = await prisma.pendaftaranMagang.create({
       data: {
         fullName: validated.fullName,
-        email: validated.email,
+        email: normalizedEmail,
         phone: validated.phone,
         institution: validated.institution,
         major: validated.major,
@@ -126,6 +178,7 @@ export async function submitPendaftaranMagang(data: z.infer<typeof magangSubmitS
 import { Prisma } from "@prisma/client";
 
 export async function getMagangApplications(): Promise<Prisma.PendaftaranMagangGetPayload<{ include: { proposal: true; suratBalasan: true } }>[]> {
+  await assertWriter();
   try {
     return await prisma.pendaftaranMagang.findMany({
       orderBy: { createdAt: "desc" },
@@ -141,13 +194,17 @@ export async function getMagangApplications(): Promise<Prisma.PendaftaranMagangG
 }
 
 export async function updateApplicationStatus(id: string, status: "ACCEPTED" | "REJECTED" | "PENDING", rejectionReason?: string) {
+  const denied = await authorizeWriter();
+  if (denied) return denied;
   try {
+    const reviewer = await getCurrentUser();
     await prisma.pendaftaranMagang.update({
       where: { id },
       data: { 
         status,
         rejectionReason: status === "REJECTED" ? rejectionReason : null,
         reviewedAt: new Date(),
+        reviewedBy: reviewer?.id ?? null,
       },
     });
     revalidatePath("/admin/magang");
@@ -159,6 +216,8 @@ export async function updateApplicationStatus(id: string, status: "ACCEPTED" | "
 }
 
 export async function updateApplicationStep(id: string, nextStep: number) {
+  const denied = await authorizeWriter();
+  if (denied) return denied;
   try {
     const application = await prisma.pendaftaranMagang.findUnique({
       where: { id },
@@ -198,10 +257,17 @@ export async function updateApplicationStatusDetailed(
   status: "ACCEPTED" | "REJECTED" | "PENDING",
   rejectionReason?: string
 ) {
+  const denied = await authorizeWriter();
+  if (denied) return denied;
   try {
-    const dataUpdate: any = {
+    const dataUpdate: Prisma.PendaftaranMagangUpdateInput = {
       status,
     };
+
+    const reviewer = await getCurrentUser();
+    dataUpdate.reviewer = reviewer?.id
+      ? { connect: { id: reviewer.id } }
+      : { disconnect: true };
 
     if (status === "ACCEPTED") {
       dataUpdate.currentStep = 5;
@@ -215,6 +281,7 @@ export async function updateApplicationStatusDetailed(
       dataUpdate.currentStep = 1;
       dataUpdate.rejectionReason = null;
       dataUpdate.reviewedAt = null;
+      dataUpdate.reviewer = { disconnect: true };
     }
 
     await prisma.pendaftaranMagang.update({
@@ -232,12 +299,14 @@ export async function updateApplicationStatusDetailed(
 }
 
 export async function linkSuratBalasan(id: string, mediaId: string) {
+  const denied = await authorizeWriter();
+  if (denied) return denied;
   try {
     await prisma.pendaftaranMagang.update({
       where: { id },
       data: { 
         suratBalasanId: mediaId,
-        currentStep: 4,
+        currentStep: 5,
         status: "ACCEPTED",
       }
     });
@@ -252,6 +321,8 @@ export async function linkSuratBalasan(id: string, mediaId: string) {
 }
 
 export async function unlinkSuratBalasan(id: string) {
+  const denied = await authorizeWriter();
+  if (denied) return denied;
   try {
     await prisma.pendaftaranMagang.update({
       where: { id },

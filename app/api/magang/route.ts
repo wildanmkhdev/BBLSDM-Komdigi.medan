@@ -12,7 +12,7 @@ export async function GET() {
     if (!info) {
       return NextResponse.json(
         { success: false, error: "Informasi magang tidak ditemukan" },
-        { status: 444 }
+        { status: 404 }
       );
     }
 

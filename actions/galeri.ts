@@ -10,6 +10,7 @@ import {
 } from "@/validations/galeri";
 import { Prisma } from "@prisma/client";
 import { z } from "zod";
+import { assertWriter, authorizeWriter } from "@/lib/authz";
 
 // ─── Type helpers ──────────────────────────────────────────────────────────────
 export type SafeGaleriAlbum = Prisma.GaleriAlbumGetPayload<{
@@ -23,6 +24,7 @@ export type SafeGaleriAlbum = Prisma.GaleriAlbumGetPayload<{
 
 /// Untuk admin — tampilkan semua album
 export async function getGaleriAlbums(): Promise<SafeGaleriAlbum[]> {
+  await assertWriter();
   try {
     return await prisma.galeriAlbum.findMany({
       orderBy: { createdAt: "desc" },
@@ -57,6 +59,7 @@ export async function getPublishedGaleriAlbums(): Promise<SafeGaleriAlbum[]> {
 }
 
 export async function getGaleriAlbumById(id: string): Promise<SafeGaleriAlbum | null> {
+  await assertWriter();
   try {
     return await prisma.galeriAlbum.findUnique({
       where: { id },
@@ -74,6 +77,8 @@ export async function getGaleriAlbumById(id: string): Promise<SafeGaleriAlbum | 
 // ─── CREATE ALBUM ───────────────────────────────────────────────────────────────
 
 export async function createGaleriAlbum(data: GaleriAlbumFormData) {
+  const denied = await authorizeWriter();
+  if (denied) return denied;
   try {
     const validated = galeriAlbumSchema.parse(data);
 
@@ -103,6 +108,8 @@ export async function createGaleriAlbum(data: GaleriAlbumFormData) {
 // ─── UPDATE ALBUM ───────────────────────────────────────────────────────────────
 
 export async function updateGaleriAlbum(id: string, data: GaleriAlbumFormData) {
+  const denied = await authorizeWriter();
+  if (denied) return denied;
   try {
     const validated = galeriAlbumSchema.parse(data);
 
@@ -133,6 +140,8 @@ export async function updateGaleriAlbum(id: string, data: GaleriAlbumFormData) {
 // ─── ADD PHOTO TO ALBUM ─────────────────────────────────────────────────────────
 
 export async function addPhotoToAlbum(data: GaleriPhotoFormData) {
+  const denied = await authorizeWriter();
+  if (denied) return denied;
   try {
     const validated = galeriPhotoSchema.parse(data);
 
@@ -168,6 +177,8 @@ export async function addPhotoToAlbum(data: GaleriPhotoFormData) {
 // ─── REMOVE PHOTO FROM ALBUM ────────────────────────────────────────────────────
 
 export async function removePhotoFromAlbum(photoId: string) {
+  const denied = await authorizeWriter();
+  if (denied) return denied;
   try {
     await prisma.galeriPhoto.delete({ where: { id: photoId } });
     revalidatePath("/informasi/galeri");
@@ -182,6 +193,8 @@ export async function removePhotoFromAlbum(photoId: string) {
 // ─── TOGGLE PUBLISH ─────────────────────────────────────────────────────────────
 
 export async function toggleGaleriPublish(id: string, isPublished: boolean) {
+  const denied = await authorizeWriter();
+  if (denied) return denied;
   try {
     await prisma.galeriAlbum.update({
       where: { id },
@@ -199,6 +212,8 @@ export async function toggleGaleriPublish(id: string, isPublished: boolean) {
 // ─── DELETE ALBUM ───────────────────────────────────────────────────────────────
 
 export async function deleteGaleriAlbum(id: string) {
+  const denied = await authorizeWriter();
+  if (denied) return denied;
   try {
     // GaleriPhoto dihapus cascade dari DB
     await prisma.galeriAlbum.delete({ where: { id } });

@@ -4,6 +4,7 @@ import prisma from "@/lib/prisma";
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { Prisma } from "@prisma/client";
+import { assertWriter, authorizeWriter } from "@/lib/authz";
 
 const bannerSchema = z.object({
   accentBadge: z.string().min(2, "Lencana wajib diisi (min 2 karakter)").max(100),
@@ -15,6 +16,7 @@ const bannerSchema = z.object({
 });
 
 export async function getBanners(): Promise<Prisma.BannerGetPayload<{ include: { image: true } }>[]> {
+  await assertWriter();
   try {
     return await prisma.banner.findMany({
       orderBy: { orderIndex: "asc" },
@@ -27,6 +29,8 @@ export async function getBanners(): Promise<Prisma.BannerGetPayload<{ include: {
 }
 
 export async function createBanner(formData: z.infer<typeof bannerSchema>) {
+  const denied = await authorizeWriter();
+  if (denied) return denied;
   try {
     const validated = bannerSchema.parse(formData);
     
@@ -57,6 +61,8 @@ export async function createBanner(formData: z.infer<typeof bannerSchema>) {
 }
 
 export async function toggleBannerStatus(id: string, isActive: boolean) {
+  const denied = await authorizeWriter();
+  if (denied) return denied;
   try {
     await prisma.banner.update({
       where: { id },
@@ -72,6 +78,8 @@ export async function toggleBannerStatus(id: string, isActive: boolean) {
 }
 
 export async function deleteBanner(id: string) {
+  const denied = await authorizeWriter();
+  if (denied) return denied;
   try {
     await prisma.banner.delete({
       where: { id },

@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { pengumumanSchema, type PengumumanFormData } from "@/validations/pengumuman";
 import { Prisma } from "@prisma/client";
 import { z } from "zod";
+import { assertWriter, authorizeWriter } from "@/lib/authz";
 
 // ─── Type helper ───────────────────────────────────────────────────────────────
 export type SafePengumuman = Prisma.PengumumanGetPayload<{
@@ -15,6 +16,7 @@ export type SafePengumuman = Prisma.PengumumanGetPayload<{
 
 /// Untuk admin — tampilkan semua pengumuman
 export async function getPengumumanList(): Promise<SafePengumuman[]> {
+  await assertWriter();
   try {
     return await prisma.pengumuman.findMany({
       orderBy: { createdAt: "desc" },
@@ -44,6 +46,7 @@ export async function getPublishedPengumuman(): Promise<SafePengumuman[]> {
 }
 
 export async function getPengumumanById(id: string): Promise<SafePengumuman | null> {
+  await assertWriter();
   try {
     return await prisma.pengumuman.findUnique({
       where: { id },
@@ -58,6 +61,8 @@ export async function getPengumumanById(id: string): Promise<SafePengumuman | nu
 // ─── CREATE ─────────────────────────────────────────────────────────────────────
 
 export async function createPengumuman(data: PengumumanFormData) {
+  const denied = await authorizeWriter();
+  if (denied) return denied;
   try {
     const validated = pengumumanSchema.parse(data);
 
@@ -87,6 +92,8 @@ export async function createPengumuman(data: PengumumanFormData) {
 // ─── UPDATE ─────────────────────────────────────────────────────────────────────
 
 export async function updatePengumuman(id: string, data: PengumumanFormData) {
+  const denied = await authorizeWriter();
+  if (denied) return denied;
   try {
     const validated = pengumumanSchema.parse(data);
 
@@ -117,6 +124,8 @@ export async function updatePengumuman(id: string, data: PengumumanFormData) {
 // ─── TOGGLE PUBLISH ─────────────────────────────────────────────────────────────
 
 export async function togglePengumumanPublish(id: string, isPublished: boolean) {
+  const denied = await authorizeWriter();
+  if (denied) return denied;
   try {
     await prisma.pengumuman.update({
       where: { id },
@@ -134,6 +143,8 @@ export async function togglePengumumanPublish(id: string, isPublished: boolean) 
 // ─── DELETE ─────────────────────────────────────────────────────────────────────
 
 export async function deletePengumuman(id: string) {
+  const denied = await authorizeWriter();
+  if (denied) return denied;
   try {
     await prisma.pengumuman.delete({ where: { id } });
     revalidatePath("/informasi/pengumuman");

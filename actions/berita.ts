@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { beritaSchema, type BeritaFormData } from "@/validations/berita";
 import { Prisma, KategoriBerita } from "@prisma/client";
 import { z } from "zod";
+import { assertWriter, authorizeWriter } from "@/lib/authz";
 
 // ─── Type helper ───────────────────────────────────────────────────────────────
 export type SafeBerita = Omit<
@@ -30,6 +31,7 @@ export type SafeNewsArticle = SafeBerita;
 // ─── READ ───────────────────────────────────────────────────────────────────────
 
 export async function getNewsArticles(): Promise<SafeBerita[]> {
+  await assertWriter();
   try {
     const list = await prisma.berita.findMany({
       orderBy: { createdAt: "desc" },
@@ -43,6 +45,7 @@ export async function getNewsArticles(): Promise<SafeBerita[]> {
 }
 
 export async function getNewsCategories(): Promise<KategoriBerita[]> {
+  await assertWriter();
   try {
     let list = await prisma.kategoriBerita.findMany({
       orderBy: { name: "asc" },
@@ -57,6 +60,7 @@ export async function getNewsCategories(): Promise<KategoriBerita[]> {
           { name: "Rapat Koordinasi", slug: "rapat-koordinasi" },
           { name: "Pelatihan & UMKM", slug: "pelatihan-umkm" },
         ],
+        skipDuplicates: true,
       });
       list = await prisma.kategoriBerita.findMany({ orderBy: { name: "asc" } });
     }
@@ -70,6 +74,8 @@ export async function getNewsCategories(): Promise<KategoriBerita[]> {
 // ─── CREATE ─────────────────────────────────────────────────────────────────────
 
 export async function createNewsArticle(data: BeritaFormData) {
+  const denied = await authorizeWriter();
+  if (denied) return denied;
   try {
     const validated = beritaSchema.parse(data);
     const slug = generateSlug(validated.title);
@@ -105,6 +111,8 @@ export async function createNewsArticle(data: BeritaFormData) {
 // ─── UPDATE ─────────────────────────────────────────────────────────────────────
 
 export async function updateNewsArticle(id: string, data: BeritaFormData) {
+  const denied = await authorizeWriter();
+  if (denied) return denied;
   try {
     const validated = beritaSchema.parse(data);
 
@@ -115,6 +123,10 @@ export async function updateNewsArticle(id: string, data: BeritaFormData) {
       where: { id },
       data: {
         title: validated.title,
+        slug:
+          validated.title !== existing.title
+            ? generateSlug(validated.title)
+            : existing.slug,
         excerpt: validated.excerpt || null,
         content: validated.content,
         authorName: validated.authorName || null,
@@ -146,6 +158,8 @@ export async function updateNewsArticle(id: string, data: BeritaFormData) {
 // ─── DELETE ─────────────────────────────────────────────────────────────────────
 
 export async function deleteNewsArticle(id: string) {
+  const denied = await authorizeWriter();
+  if (denied) return denied;
   try {
     await prisma.berita.delete({ where: { id } });
     revalidatePath("/");

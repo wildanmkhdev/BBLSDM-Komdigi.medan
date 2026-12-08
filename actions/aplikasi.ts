@@ -5,14 +5,7 @@ import { revalidatePath } from "next/cache";
 import { aplikasiSchema, type AplikasiFormData } from "@/validations/aplikasi";
 import { Prisma } from "@prisma/client";
 import { z } from "zod";
-import { auth } from "@/auth";
-
-async function requireWriteAccess() {
-  const session = await auth();
-  if (!session || session.user?.status !== "ACTIVE" || session.user?.role === "PEGAWAI") {
-    throw new Error("Unauthorized: Anda tidak memiliki hak akses untuk mengubah data.");
-  }
-}
+import { assertStaff, assertWriter, authorizeWriter } from "@/lib/authz";
 
 export type SafeAplikasi = Prisma.AplikasiGetPayload<{
   include: { logo: true };
@@ -33,6 +26,7 @@ function generateSlug(text: string) {
 // ─── READ ───────────────────────────────────────────────────────────────────────
 
 export async function getAplikasiList(): Promise<SafeAplikasi[]> {
+  await assertStaff();
   try {
     return await prisma.aplikasi.findMany({
       orderBy: { createdAt: "desc" },
@@ -58,6 +52,7 @@ export async function getPublishedAplikasi(): Promise<SafeAplikasi[]> {
 }
 
 export async function getAplikasiById(id: string): Promise<SafeAplikasi | null> {
+  await assertWriter();
   try {
     return await prisma.aplikasi.findUnique({
       where: { id },
@@ -70,6 +65,7 @@ export async function getAplikasiById(id: string): Promise<SafeAplikasi | null> 
 }
 
 export async function getAplikasiBySlug(slug: string): Promise<SafeAplikasi | null> {
+  await assertWriter();
   try {
     return await prisma.aplikasi.findUnique({
       where: { slug },
@@ -84,8 +80,8 @@ export async function getAplikasiBySlug(slug: string): Promise<SafeAplikasi | nu
 // ─── CREATE ─────────────────────────────────────────────────────────────────────
 
 export async function createAplikasi(data: AplikasiFormData) {
-  await requireWriteAccess();
-  try {
+  const denied = await authorizeWriter();
+  if (denied) return denied;  try {
     const validated = aplikasiSchema.parse(data);
     const slug = generateSlug(validated.name);
 
@@ -100,7 +96,6 @@ export async function createAplikasi(data: AplikasiFormData) {
       },
     });
 
-    revalidatePath("/fitur");
     revalidatePath("/admin/aplikasi");
     return { success: true, aplikasi };
   } catch (error) {
@@ -115,8 +110,8 @@ export async function createAplikasi(data: AplikasiFormData) {
 // ─── UPDATE ─────────────────────────────────────────────────────────────────────
 
 export async function updateAplikasi(id: string, data: AplikasiFormData) {
-  await requireWriteAccess();
-  try {
+  const denied = await authorizeWriter();
+  if (denied) return denied;  try {
     const validated = aplikasiSchema.parse(data);
 
     const updated = await prisma.aplikasi.update({
@@ -130,8 +125,6 @@ export async function updateAplikasi(id: string, data: AplikasiFormData) {
       },
     });
 
-    revalidatePath("/fitur");
-    revalidatePath(`/fitur/${updated.slug}`);
     revalidatePath("/admin/aplikasi");
     return { success: true, aplikasi: updated };
   } catch (error) {
@@ -146,14 +139,12 @@ export async function updateAplikasi(id: string, data: AplikasiFormData) {
 // ─── TOGGLE STATUS ──────────────────────────────────────────────────────────────
 
 export async function toggleAplikasiStatus(id: string, isActive: boolean) {
-  await requireWriteAccess();
-  try {
-    const updated = await prisma.aplikasi.update({
+  const denied = await authorizeWriter();
+  if (denied) return denied;  try {
+    await prisma.aplikasi.update({
       where: { id },
       data: { isActive },
     });
-    revalidatePath("/fitur");
-    revalidatePath(`/fitur/${updated.slug}`);
     revalidatePath("/admin/aplikasi");
     return { success: true };
   } catch (error) {
@@ -165,10 +156,9 @@ export async function toggleAplikasiStatus(id: string, isActive: boolean) {
 // ─── DELETE ─────────────────────────────────────────────────────────────────────
 
 export async function deleteAplikasi(id: string) {
-  await requireWriteAccess();
-  try {
+  const denied = await authorizeWriter();
+  if (denied) return denied;  try {
     await prisma.aplikasi.delete({ where: { id } });
-    revalidatePath("/fitur");
     revalidatePath("/admin/aplikasi");
     return { success: true };
   } catch (error) {

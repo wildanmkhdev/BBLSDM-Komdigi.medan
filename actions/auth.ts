@@ -5,10 +5,13 @@ import { z } from "zod";
 import bcrypt from "bcryptjs";
 
 const registerSchema = z.object({
-  name: z.string().min(3, "Nama lengkap minimal 3 karakter"),
-  email: z.string().email("Format email tidak valid"),
-  password: z.string().min(6, "Sandi minimal 6 karakter"),
-  confirmPassword: z.string().min(6, "Konfirmasi sandi minimal 6 karakter"),
+  name: z.string().trim().min(3, "Nama lengkap minimal 3 karakter").max(255),
+  email: z
+    .string()
+    .email("Format email tidak valid")
+    .transform((value) => value.trim().toLowerCase()),
+  password: z.string().min(8, "Sandi minimal 8 karakter").max(72),
+  confirmPassword: z.string().min(8, "Konfirmasi sandi minimal 8 karakter"),
 }).refine((data) => data.password === data.confirmPassword, {
   message: "Konfirmasi sandi tidak cocok",
   path: ["confirmPassword"],
@@ -19,8 +22,8 @@ export async function registerApplicant(data: z.infer<typeof registerSchema>) {
     const validated = registerSchema.parse(data);
 
     // Check if email already exists
-    const existingUser = await prisma.user.findUnique({
-      where: { email: validated.email },
+    const existingUser = await prisma.user.findFirst({
+      where: { email: { equals: validated.email, mode: "insensitive" } },
     });
 
     if (existingUser) {

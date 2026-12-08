@@ -1,20 +1,26 @@
 import { z } from "zod";
 
 const userRoleEnum = z.enum(["SUPER_ADMIN", "ADMIN", "EDITOR", "AUTHOR", "USER", "PEGAWAI"]);
-const userStatusEnum = z.enum(["ACTIVE", "INACTIVE"]);
+const userStatusEnum = z.enum(["ACTIVE", "INACTIVE", "SUSPENDED"]);
 
 export const userCreateSchema = z.object({
-  name: z.string().min(3, "Nama minimal 3 karakter").max(255),
-  email: z.string().email("Format email tidak valid"),
-  password: z.string().min(6, "Password minimal 6 karakter"),
+  name: z.string().trim().min(3, "Nama minimal 3 karakter").max(255),
+  email: z
+    .string()
+    .email("Format email tidak valid")
+    .transform((value) => value.trim().toLowerCase()),
+  password: z.string().min(8, "Password minimal 8 karakter").max(72),
   role: userRoleEnum,
   status: userStatusEnum,
 });
 
 export const userUpdateSchema = z.object({
-  name: z.string().min(3, "Nama minimal 3 karakter").max(255),
-  email: z.string().email("Format email tidak valid"),
-  password: z.string().min(6, "Password minimal 6 karakter").optional().or(z.literal("")),
+  name: z.string().trim().min(3, "Nama minimal 3 karakter").max(255),
+  email: z
+    .string()
+    .email("Format email tidak valid")
+    .transform((value) => value.trim().toLowerCase()),
+  password: z.string().min(8, "Password minimal 8 karakter").max(72).optional().or(z.literal("")),
   role: userRoleEnum,
   status: userStatusEnum,
 });

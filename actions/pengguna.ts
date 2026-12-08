@@ -4,7 +4,7 @@ import prisma from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import bcrypt from "bcryptjs";
-import { auth } from "@/auth";
+import { assertSuperAdmin, getCurrentUser } from "@/lib/authz";
 
 import {
   userCreateSchema,
@@ -13,13 +13,13 @@ import {
   type UserUpdateInput,
 } from "@/validations/pengguna";
 
-// Helper to check for SUPER_ADMIN role of current user
 async function requireSuperAdmin() {
-  const session = await auth();
-  if (!session || session.user?.role !== "SUPER_ADMIN") {
+  await assertSuperAdmin();
+  const user = await getCurrentUser();
+  if (!user?.id) {
     throw new Error("Unauthorized: Hanya Super Admin yang diperbolehkan.");
   }
-  return session.user;
+  return user;
 }
 
 // ─── READ ───────────────────────────────────────────────────────────────────────
@@ -72,8 +72,8 @@ export async function createUser(data: UserCreateInput) {
     const validated = userCreateSchema.parse(data);
 
     // Check if email already exists
-    const existing = await prisma.user.findUnique({
-      where: { email: validated.email },
+    const existing = await prisma.user.findFirst({
+      where: { email: { equals: validated.email, mode: "insensitive" } },
     });
     if (existing) {
       return { success: false, error: { email: ["Email sudah terdaftar"] } };
@@ -106,13 +106,46 @@ export async function createUser(data: UserCreateInput) {
 // ─── UPDATE ─────────────────────────────────────────────────────────────────────
 
 export async function updateUser(id: string, data: UserUpdateInput) {
-  await requireSuperAdmin();
+  const currentUser = await requireSuperAdmin();
   try {
     const validated = userUpdateSchema.parse(data);
 
+    if (currentUser.id === id && validated.role !== "SUPER_ADMIN") {
+      return {
+        success: false,
+        error: "Anda tidak dapat mengubah role akun Anda sendiri.",
+      };
+    }
+
+    if (currentUser.id === id && validated.status !== "ACTIVE") {
+      return {
+        success: false,
+        error: "Anda tidak dapat menonaktifkan akun Anda sendiri.",
+      };
+    }
+
+    if (validated.role !== "SUPER_ADMIN") {
+      const target = await prisma.user.findUnique({
+        where: { id },
+        select: { role: true },
+      });
+
+      if (target?.role === "SUPER_ADMIN") {
+        const superAdminCount = await prisma.user.count({
+          where: { role: "SUPER_ADMIN", status: "ACTIVE" },
+        });
+        if (superAdminCount <= 1) {
+          return {
+            success: false,
+            error: "Tidak dapat menurunkan Super Admin terakhir.",
+          };
+        }
+      }
+    }
+
     // Check if email belongs to someone else
-    const existing = await prisma.user.findUnique({
-      where: { email: validated.email },
+    const existing = await prisma.user.findFirst({
+      where: { email: { equals: validated.email, mode: "insensitive" } },
     });
     if (existing && existing.id !== id) {
       return { success: false, error: { email: ["Email sudah terdaftar oleh pengguna lain"] } };
@@ -169,8 +202,34 @@ export async function deleteUser(id: string) {
 // ─── SWITCH ROLE ────────────────────────────────────────────────────────────────
 
 export async function switchUserRole(id: string, role: "SUPER_ADMIN" | "ADMIN" | "EDITOR" | "AUTHOR" | "USER" | "PEGAWAI") {
-  await requireSuperAdmin();
+  const currentUser = await requireSuperAdmin();
   try {
+    if (currentUser.id === id) {
+      return {
+        success: false,
+        error: "Anda tidak dapat mengubah role akun Anda sendiri.",
+      };
+    }
+
+    if (role !== "SUPER_ADMIN") {
+      const target = await prisma.user.findUnique({
+        where: { id },
+        select: { role: true },
+      });
+
+      if (target?.role === "SUPER_ADMIN") {
+        const superAdminCount = await prisma.user.count({
+          where: { role: "SUPER_ADMIN", status: "ACTIVE" },
+        });
+        if (superAdminCount <= 1) {
+          return {
+            success: false,
+            error: "Tidak dapat menurunkan Super Admin terakhir.",
+          };
+        }
+      }
+    }
+
     await prisma.user.update({
       where: { id },
       data: { role },

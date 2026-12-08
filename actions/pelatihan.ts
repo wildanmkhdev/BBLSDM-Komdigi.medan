@@ -9,6 +9,7 @@ import {
 } from "@/validations/pelatihan";
 import { Prisma } from "@prisma/client";
 import { z } from "zod";
+import { assertWriter, authorizeWriter } from "@/lib/authz";
 
 // ─── Type helper ───────────────────────────────────────────────────────────────
 export type SafePelatihan = Prisma.PelatihanGetPayload<Record<string, never>>;
@@ -17,6 +18,7 @@ export type SafePelatihan = Prisma.PelatihanGetPayload<Record<string, never>>;
 
 /// Untuk admin — semua pelatihan
 export async function getPelatihanList(): Promise<SafePelatihan[]> {
+  await assertWriter();
   try {
     return await prisma.pelatihan.findMany({
       orderBy: { createdAt: "desc" },
@@ -74,6 +76,7 @@ export async function getPublishedPelatihan() {
 }
 
 export async function getPelatihanById(id: string): Promise<SafePelatihan | null> {
+  await assertWriter();
   try {
     return await prisma.pelatihan.findUnique({ where: { id } });
   } catch (error) {
@@ -85,6 +88,8 @@ export async function getPelatihanById(id: string): Promise<SafePelatihan | null
 // ─── CREATE ─────────────────────────────────────────────────────────────────────
 
 export async function createPelatihan(data: PelatihanFormData) {
+  const denied = await authorizeWriter();
+  if (denied) return denied;
   try {
     const validated = pelatihanSchema.parse(data);
 
@@ -129,6 +134,8 @@ export async function createPelatihan(data: PelatihanFormData) {
 // ─── UPDATE ─────────────────────────────────────────────────────────────────────
 
 export async function updatePelatihan(id: string, data: PelatihanFormData) {
+  const denied = await authorizeWriter();
+  if (denied) return denied;
   try {
     const validated = pelatihanSchema.parse(data);
 
@@ -173,6 +180,8 @@ export async function updatePelatihan(id: string, data: PelatihanFormData) {
 // ─── UPDATE TERISI (peserta daftar) ────────────────────────────────────────────
 
 export async function updateTerisiPelatihan(id: string, terisi: number) {
+  const denied = await authorizeWriter();
+  if (denied) return denied;
   try {
     const pelatihan = await prisma.pelatihan.findUnique({ where: { id } });
     if (!pelatihan) return { success: false, error: "Pelatihan tidak ditemukan" };
@@ -197,6 +206,8 @@ export async function updateTerisiPelatihan(id: string, terisi: number) {
 // ─── DELETE ─────────────────────────────────────────────────────────────────────
 
 export async function deletePelatihan(id: string) {
+  const denied = await authorizeWriter();
+  if (denied) return denied;
   try {
     await prisma.pelatihan.delete({ where: { id } });
     revalidatePath("/layanan/pelatihan");
