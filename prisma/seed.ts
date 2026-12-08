@@ -8,9 +8,25 @@ async function main() {
 
   console.log("Seeding database...");
 
+  const superAdminPassword = process.env.SEED_SUPERADMIN_PASSWORD;
+  const adminPassword = process.env.SEED_ADMIN_PASSWORD;
+  const editorPassword = process.env.SEED_EDITOR_PASSWORD;
+
+  if (
+    process.env.NODE_ENV === "production" &&
+    (!superAdminPassword || !adminPassword || !editorPassword)
+  ) {
+    throw new Error(
+      "SEED_SUPERADMIN_PASSWORD, SEED_ADMIN_PASSWORD, dan SEED_EDITOR_PASSWORD wajib diisi saat seeding di production."
+    );
+  }
+
   // 1. Create initial Users
   const superAdminEmail = "superadmin@bblsdm.go.id";
-  const superAdminPasswordHash = await bcrypt.hash("superadmin123", salt);
+  const superAdminPasswordHash = await bcrypt.hash(
+    superAdminPassword || "superadmin123",
+    salt
+  );
   const superAdmin = await prisma.user.upsert({
     where: { email: superAdminEmail },
     update: {},
@@ -24,7 +40,10 @@ async function main() {
   });
 
   const adminEmail = "admin@bblsdm.go.id";
-  const adminPasswordHash = await bcrypt.hash("admin123", salt);
+  const adminPasswordHash = await bcrypt.hash(
+    adminPassword || "admin123",
+    salt
+  );
   const admin = await prisma.user.upsert({
     where: { email: adminEmail },
     update: {},
@@ -38,7 +57,10 @@ async function main() {
   });
 
   const editorEmail = "editor@bblsdm.go.id";
-  const editorPasswordHash = await bcrypt.hash("editor123", salt);
+  const editorPasswordHash = await bcrypt.hash(
+    editorPassword || "editor123",
+    salt
+  );
   const editor = await prisma.user.upsert({
     where: { email: editorEmail },
     update: {},
@@ -417,15 +439,15 @@ async function main() {
   console.log("-----------------------------------------");
   console.log("Super Admin User Created:");
   console.log(`Email: ${superAdmin.email}`);
-  console.log("Password: superadmin123");
+  console.log(`Password: ${superAdminPassword || "superadmin123"}`);
   console.log("-----------------------------------------");
   console.log("Admin User Created:");
   console.log(`Email: ${admin.email}`);
-  console.log("Password: admin123");
+  console.log(`Password: ${adminPassword || "admin123"}`);
   console.log("-----------------------------------------");
   console.log("Editor User Created:");
   console.log(`Email: ${editor.email}`);
-  console.log("Password: editor123");
+  console.log(`Password: ${editorPassword || "editor123"}`);
   console.log("-----------------------------------------");
   console.log("Banners, News, Announcements, Trainings, Aplikasi, and Social Media Posts successfully seeded!");
   console.log("-----------------------------------------");
