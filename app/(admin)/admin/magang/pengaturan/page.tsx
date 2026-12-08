@@ -1,6 +1,5 @@
 import React from "react";
-import prisma from "@/lib/prisma";
-import { getMagangInfo } from "@/actions/magang";
+import { getMagangInfo, updateMagangInfo } from "@/actions/magang";
 import { redirect } from "next/navigation";
 import ProcedureEditor from "../ProcedureEditor";
 import Link from "next/link";
@@ -42,12 +41,13 @@ export default async function MagangPengaturanPage() {
           const requirements = formData.get("requirements") as string;
           const procedure = formData.get("procedure") as string;
 
-          await prisma.magangInfo.upsert({
-            where: { id: 1 },
-            update: { isOpen, description, requirements, procedure },
-            create: { id: 1, isOpen, description, requirements, procedure }
+          await updateMagangInfo({
+            isOpen,
+            description,
+            requirements,
+            procedureJson: procedure,
           });
-          
+
           redirect("/admin/magang");
         }} className="space-y-5">
           
