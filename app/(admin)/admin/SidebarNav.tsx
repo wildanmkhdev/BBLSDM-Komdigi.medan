@@ -29,7 +29,6 @@ export default function SidebarNav({ userRole }: SidebarNavProps) {
         { name: "Pelatihan", href: "/admin/pelatihan" },
         { name: "Katalog Aplikasi", href: "/admin/aplikasi" },
         { name: "Media Sosial", href: "/admin/media-sosial" },
-        { name: "Direktori Staf", href: "/admin/staf" },
         { name: "Inbox Magang", href: "/admin/magang" },
       ],
     },

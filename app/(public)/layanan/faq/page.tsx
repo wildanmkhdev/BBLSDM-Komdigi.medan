@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import PageHeader from "@/app/components/PageHeader";
 
 /* ──────────────────────────────────────────
@@ -258,12 +259,12 @@ export default function FAQPage() {
             Hubungi kami langsung atau kirimkan masukan melalui halaman Feedback.
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
-            <a
+            <Link
               href="/#kontak"
               className="px-6 py-2.5 bg-white text-navy font-medium text-sm rounded-lg hover:bg-white/90 transition-colors"
             >
               Hubungi Kami
-            </a>
+            </Link>
             <a
               href="/layanan/feedback"
               className="px-6 py-2.5 bg-sky-accent/20 text-white font-medium text-sm rounded-lg hover:bg-sky-accent/30 transition-colors"

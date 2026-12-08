@@ -167,7 +167,7 @@ export default function PengumumanForm({ initialDocs, editData }: PengumumanForm
       <div className="space-y-3">
         <label className="block text-sm font-semibold text-slate-700">
           Lampiran PDF
-          <span className="text-slate-400 font-normal ml-1">— tombol "Unduh PDF" di halaman publik</span>
+          <span className="text-slate-400 font-normal ml-1">— tombol &ldquo;Unduh PDF&rdquo; di halaman publik</span>
         </label>
 
         <div className="flex items-center space-x-4">

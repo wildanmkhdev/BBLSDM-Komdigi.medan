@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 
 interface Step {
   step: number;
@@ -12,24 +12,23 @@ interface ProcedureEditorProps {
   initialProcedure: string;
 }
 
-export default function ProcedureEditor({ initialProcedure }: ProcedureEditorProps) {
-  const [steps, setSteps] = useState<Step[]>([]);
+function parseProcedure(raw: string): Step[] {
+  try {
+    const parsed = raw ? JSON.parse(raw) : [];
+    if (!Array.isArray(parsed)) return [];
+    return [...parsed].sort(
+      (a: Step, b: Step) => (a.step || 0) - (b.step || 0)
+    );
+  } catch (error) {
+    console.error("Failed to parse initial procedure JSON:", error);
+    return [];
+  }
+}
 
-  useEffect(() => {
-    try {
-      const parsed = initialProcedure ? JSON.parse(initialProcedure) : [];
-      // Ensure it is an array and sorted by step number
-      if (Array.isArray(parsed)) {
-        const sorted = [...parsed].sort((a, b) => (a.step || 0) - (b.step || 0));
-        setSteps(sorted);
-      } else {
-        setSteps([]);
-      }
-    } catch (e) {
-      console.error("Failed to parse initial procedure JSON:", e);
-      setSteps([]);
-    }
-  }, [initialProcedure]);
+export default function ProcedureEditor({ initialProcedure }: ProcedureEditorProps) {
+  const [steps, setSteps] = useState<Step[]>(() =>
+    parseProcedure(initialProcedure)
+  );
 
   const updateStepsAndReindex = (newSteps: Step[]) => {
     const reindexed = newSteps.map((s, idx) => ({

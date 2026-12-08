@@ -2,7 +2,6 @@
 
 import { useState, type FormEvent } from "react";
 import PageHeader from "@/app/components/PageHeader";
-import Card from "@/app/components/Card";
 
 /* ──────────────────────────────────────────
    Dummy existing feedback

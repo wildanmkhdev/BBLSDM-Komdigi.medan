@@ -1,7 +1,7 @@
 import React from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { getAplikasiList, deleteAplikasi, toggleAplikasiStatus } from "@/actions/aplikasi";
+import { getAplikasiList, deleteAplikasi } from "@/actions/aplikasi";
 import { auth } from "@/auth";
 
 export const dynamic = "force-dynamic";
@@ -53,10 +53,12 @@ export default async function AdminAplikasiPage() {
                 {/* Logo Container */}
                 <div className="relative w-20 h-20 bg-slate-50 rounded-xl overflow-hidden border border-slate-100 flex items-center justify-center shadow-2xs transition-transform duration-200 group-hover:scale-105">
                   {app.logo ? (
-                    <img
+                    <Image
                       src={app.logo.publicUrl}
                       alt={app.name}
-                      className="w-full h-full object-contain"
+                      fill
+                      sizes="80px"
+                      className="object-contain p-1"
                     />
                   ) : (
                     <span className="text-[10px] font-bold text-slate-400">LOGO</span>

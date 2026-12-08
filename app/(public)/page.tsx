@@ -7,8 +7,27 @@ import nextDynamic from "next/dynamic";
 
 const FeaturedEventHero = nextDynamic(() => import("@/components/FeaturedEventHero"));
 const HomeContactForm = nextDynamic(() => import("@/components/HomeContactForm"));
-import { Banner, Media, Berita, KategoriBerita } from "@prisma/client";
+import { Banner, Media } from "@prisma/client";
 
+type PopularNewsRow = {
+  id: string;
+  title: string;
+  slug: string;
+  viewCount: bigint;
+  publishedAt: Date | null;
+  thumbnail: { publicUrl: string } | null;
+  kategori: { name: string } | null;
+};
+
+type NewsListRow = {
+  id: string;
+  title: string;
+  slug: string;
+  excerpt: string | null;
+  publishedAt: Date | null;
+  thumbnail: { publicUrl: string } | null;
+  kategori: { name: string } | null;
+};
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
@@ -25,8 +44,7 @@ export default async function Home() {
   }
 
   // 2. Fetch popular news for Hero overlay
-  let dbPopularNews: any[] = [];
-  try {
+  let dbPopularNews: PopularNewsRow[] = [];  try {
     dbPopularNews = await prisma.berita.findMany({
       where: { status: "PUBLISHED" },
       orderBy: { viewCount: "desc" },
@@ -54,8 +72,7 @@ export default async function Home() {
   }
 
   // 3. Fetch latest news list for news section
-  let dbNewsList: any[] = [];
-  try {
+  let dbNewsList: NewsListRow[] = [];  try {
     dbNewsList = await prisma.berita.findMany({
       where: { status: "PUBLISHED" },
       orderBy: { publishedAt: "desc" },

@@ -179,6 +179,20 @@ export default function AplikasiForm({ initialImages, editData }: AplikasiFormPr
         )}
       </div>
 
+      {/* Status Publish */}
+      <div className="flex items-center space-x-2">
+        <input
+          type="checkbox"
+          id="isActive"
+          checked={isActive}
+          onChange={(e) => setIsActive(e.target.checked)}
+          className="w-4 h-4 rounded text-slate-900 focus:ring-slate-900 cursor-pointer"
+        />
+        <label htmlFor="isActive" className="text-sm font-medium text-slate-700 cursor-pointer">
+          Tampilkan aplikasi di katalog publik
+        </label>
+      </div>
+
       {/* Action Buttons */}
       <div className="flex items-center justify-end space-x-3 pt-4 border-t border-slate-100">
         <Link

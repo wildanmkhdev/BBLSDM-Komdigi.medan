@@ -25,8 +25,8 @@ export default async function EditPenggunaPage({
           id: user.id,
           name: user.name,
           email: user.email,
-          role: user.role as "SUPER_ADMIN" | "ADMIN" | "EDITOR" | "AUTHOR" | "USER",
-          status: user.status as "ACTIVE" | "INACTIVE",
+          role: user.role,
+          status: user.status,
         }}
       />
     </div>

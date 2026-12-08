@@ -34,8 +34,7 @@ export default async function AdminMagangPage() {
         <div className="flex items-center justify-between border-b border-slate-100 pb-3">
           <h3 className="font-bold text-sm text-slate-900">
             Daftar Pengajuan Masuk ({applications.length})
-          </h3>
-        </div>
+          </h3>        </div>
         <ApplicationsManager initialApplications={applications} />
       </div>
 

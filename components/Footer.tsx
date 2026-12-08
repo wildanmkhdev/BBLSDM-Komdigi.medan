@@ -18,7 +18,7 @@ export default function Footer() {
                 alt="Logo Komdigi"
                 width={48}
                 height={48}
-                className="object-contain shrink-0 brightness-0 invert"
+                className="object-contain shrink-0 brightness-0 invert w-12 h-12"
               />
               <div>
                 <h3 className="text-base font-extrabold tracking-wider uppercase leading-tight">KOMDIGI</h3>

@@ -70,7 +70,11 @@ export default function MagangForm({
     if (res.success) {
       setSubmitted(true);
     } else {
-      setError("Gagal mengirim formulir. Lengkapi isian Anda dengan benar.");
+      setError(
+        typeof res.error === "string"
+          ? res.error
+          : "Gagal mengirim formulir. Lengkapi isian Anda dengan benar."
+      );
     }
     setLoading(false);
   }
@@ -170,8 +174,8 @@ export default function MagangForm({
                       onClick={() => {
                         setSubmitted(false);
                         setFormData({
-                          nama: "",
-                          email: "",
+                          nama: userName,
+                          email: userEmail,
                           telepon: "",
                           institusi: "",
                           jurusan: "",
@@ -179,6 +183,7 @@ export default function MagangForm({
                           periode: "",
                           motivasi: "",
                         });
+                        setProposalId(null);
                       }}
                       className="px-6 py-2.5 bg-sky-primary hover:bg-sky-dark text-white text-sm font-medium rounded-lg transition-colors duration-200 cursor-pointer"
                     >
@@ -337,7 +342,7 @@ export default function MagangForm({
                             fData.append("file", file);
                             fData.append("altText", `Surat Pengantar ${userName}`);
 
-                            const res = await uploadFile(fData);
+                            const res = await uploadFile(fData, "magang");
                             if (res.success && res.media) {
                               setProposalId(res.media.id);
                             } else {

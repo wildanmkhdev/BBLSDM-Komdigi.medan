@@ -34,17 +34,19 @@ interface Application {
 }
 
 interface ApplicationsManagerProps {
-  initialApplications: any[];
+  initialApplications: Application[];
 }
+
+type FilterKey = "ALL" | "PENDING" | "ACCEPTED" | "REJECTED";
 
 const STEP_NAMES = ["Form", "Verifikasi", "Seleksi", "Pengumuman", "Magang"];
 
 export default function ApplicationsManager({ initialApplications }: ApplicationsManagerProps) {
   const router = useRouter();
-  const [isPendingTransition, startTransition] = useTransition();
+  const [, startTransition] = useTransition();
   const [applications, setApplications] = useState<Application[]>(initialApplications);
   const [search, setSearch] = useState("");
-  const [filter, setFilter] = useState<"ALL" | "PENDING" | "ACCEPTED" | "REJECTED">("ALL");
+  const [filter, setFilter] = useState<FilterKey>("ALL");
 
   // Detail modal state
   const [selectedAppId, setSelectedAppId] = useState<string | null>(null);
@@ -56,7 +58,6 @@ export default function ApplicationsManager({ initialApplications }: Application
 
   // Uploading state
   const [uploadingAppId, setUploadingAppId] = useState<string | null>(null);
-  const [submittingAppId, setSubmittingAppId] = useState<string | null>(null);
 
   const selectedApp = applications.find((app) => app.id === selectedAppId);
 
@@ -72,7 +73,6 @@ export default function ApplicationsManager({ initialApplications }: Application
   });
 
   const handleUpdateStep = async (appId: string, nextStep: number) => {
-    setSubmittingAppId(appId);
     const res = await updateApplicationStep(appId, nextStep);
     if (res.success) {
       setApplications((prev) =>
@@ -99,11 +99,9 @@ export default function ApplicationsManager({ initialApplications }: Application
     } else {
       alert(res.error || "Gagal merubah step");
     }
-    setSubmittingAppId(null);
   };
 
   const handleAccept = async (appId: string) => {
-    setSubmittingAppId(appId);
     const res = await updateApplicationStatusDetailed(appId, "ACCEPTED");
     if (res.success) {
       setApplications((prev) =>
@@ -125,7 +123,6 @@ export default function ApplicationsManager({ initialApplications }: Application
     } else {
       alert(res.error || "Gagal menerima pengajuan");
     }
-    setSubmittingAppId(null);
   };
 
   const handleOpenRejectModal = (appId: string) => {
@@ -146,7 +143,6 @@ export default function ApplicationsManager({ initialApplications }: Application
 
     const appId = rejectingAppId;
     setRejectingAppId(null);
-    setSubmittingAppId(appId);
 
     const res = await updateApplicationStatusDetailed(appId, "REJECTED", finalReason);
     if (res.success) {
@@ -169,11 +165,9 @@ export default function ApplicationsManager({ initialApplications }: Application
     } else {
       alert(res.error || "Gagal menolak pengajuan");
     }
-    setSubmittingAppId(null);
   };
 
   const handleReset = async (appId: string) => {
-    setSubmittingAppId(appId);
     const res = await updateApplicationStatusDetailed(appId, "PENDING");
     if (res.success) {
       setApplications((prev) =>
@@ -195,7 +189,6 @@ export default function ApplicationsManager({ initialApplications }: Application
     } else {
       alert(res.error || "Gagal mereset status");
     }
-    setSubmittingAppId(null);
   };
 
   const handleFileUpload = async (appId: string, e: React.ChangeEvent<HTMLInputElement>) => {
@@ -242,8 +235,6 @@ export default function ApplicationsManager({ initialApplications }: Application
 
   const handleDeleteSuratBalasan = async (appId: string) => {
     if (!confirm("Apakah Anda yakin ingin menghapus surat balasan ini?")) return;
-
-    setSubmittingAppId(appId);
     const res = await unlinkSuratBalasan(appId);
     if (res.success) {
       setApplications((prev) =>
@@ -263,7 +254,6 @@ export default function ApplicationsManager({ initialApplications }: Application
     } else {
       alert(res.error || "Gagal menghapus surat balasan");
     }
-    setSubmittingAppId(null);
   };
 
   return (
@@ -296,7 +286,7 @@ export default function ApplicationsManager({ initialApplications }: Application
           ].map((tab) => (
             <button
               key={tab.key}
-              onClick={() => setFilter(tab.key as any)}
+              onClick={() => setFilter(tab.key as FilterKey)}
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition cursor-pointer ${
                 filter === tab.key
                   ? "bg-slate-950 text-white shadow-xs"

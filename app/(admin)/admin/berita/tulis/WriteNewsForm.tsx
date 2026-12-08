@@ -165,7 +165,7 @@ export default function WriteNewsForm({ categories, initialImages, editData }: W
         <div>
           <label className="block text-sm font-semibold text-slate-700 mb-2">
             Nama Penulis
-            <span className="text-slate-400 font-normal ml-1">— "Oleh: ..."</span>
+            <span className="text-slate-400 font-normal ml-1">— &ldquo;Oleh: ...&rdquo;</span>
           </label>
           <input
             type="text"

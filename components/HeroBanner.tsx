@@ -81,6 +81,12 @@ export default function HeroBanner({
     return () => clearInterval(timer);
   }, [slides.length]);
 
+  // Jaga agar index tidak melebihi jumlah slide saat data banner berubah.
+  const activeSlideIndex = slides.length
+    ? Math.min(currentSlide, slides.length - 1)
+    : 0;
+  const activeSlide = slides[activeSlideIndex];
+
   const nextSlide = () => {
     setCurrentSlide((prev) => (prev + 1) % slides.length);
   };
@@ -144,7 +150,7 @@ export default function HeroBanner({
           <div
             key={idx}
             className={`absolute inset-0 transition-all duration-1000 ease-in-out ${
-              idx === currentSlide ? "opacity-90 scale-100" : "opacity-0"
+              idx === activeSlideIndex ? "opacity-90 scale-100" : "opacity-0"
             }`}
           >
             <Image
@@ -160,8 +166,8 @@ export default function HeroBanner({
       </div>
 
       {/* Dark overlay gradients for text readability */}
-      <div className="absolute inset-0 z-1 bg-gradient-to-t from-slate-950/60 via-slate-950/30 to-slate-950/10 pointer-events-none" />
-      <div className="absolute inset-0 z-1 bg-gradient-to-r from-slate-950/60 via-slate-950/20 to-transparent pointer-events-none" />
+      <div className="absolute inset-0 z-[1] bg-gradient-to-t from-slate-950/60 via-slate-950/30 to-slate-950/10 pointer-events-none" />
+      <div className="absolute inset-0 z-[1] bg-gradient-to-r from-slate-950/60 via-slate-950/20 to-transparent pointer-events-none" />
 
       {/* Main Content Area */}
       <div className="relative w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 z-10 flex-grow flex items-center pt-28 pb-8">
@@ -171,24 +177,24 @@ export default function HeroBanner({
             {/* Category Badge */}
             <div>
               <span className="inline-block px-3 py-1 bg-[#ff7a59] text-white text-xs font-bold uppercase rounded-md tracking-wider shadow-md">
-                {slides[currentSlide].accentBadge}
+                {activeSlide.accentBadge}
               </span>
             </div>
 
             {/* Main Title */}
             <h1 className="text-2xl sm:text-4xl md:text-5xl lg:text-5xl font-extrabold tracking-tight text-white leading-tight drop-shadow-lg transition-all duration-300">
-              {slides[currentSlide].title}
+              {activeSlide.title}
             </h1>
             
             {/* Subtitle */}
             <p className="text-sm sm:text-base md:text-lg text-slate-200 font-medium leading-relaxed max-w-2xl drop-shadow">
-              {slides[currentSlide].subtitle}
+              {activeSlide.subtitle}
             </p>
             
             {/* CTA Link with Arrow Icon inside Circle */}
             <div className="pt-2">
               <Link
-                href={slides[currentSlide].ctaLink}
+                href={activeSlide.ctaLink}
                 className="inline-flex items-center gap-3 text-white hover:text-sky-300 transition-colors group"
               >
                 <span className="flex items-center justify-center w-8 h-8 rounded-full border border-white/80 group-hover:border-sky-300 group-hover:bg-white/10 transition-all shrink-0">
@@ -207,7 +213,7 @@ export default function HeroBanner({
                   </svg>
                 </span>
                 <span className="text-sm font-semibold tracking-wide">
-                  {slides[currentSlide].ctaText}
+                  {activeSlide.ctaText}
                 </span>
               </Link>
             </div>
@@ -223,7 +229,7 @@ export default function HeroBanner({
             key={idx}
             onClick={() => setCurrentSlide(idx)}
             className={`w-2.5 h-2.5 rounded-full transition-all duration-300 ${
-              idx === currentSlide ? "bg-white scale-125 ring-2 ring-white/50" : "bg-white/40 hover:bg-white/70"
+              idx === activeSlideIndex ? "bg-white scale-125 ring-2 ring-white/50" : "bg-white/40 hover:bg-white/70"
             }`}
             aria-label={`Go to slide ${idx + 1}`}
           />

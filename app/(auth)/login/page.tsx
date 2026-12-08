@@ -3,16 +3,23 @@
 import React, { useState, Suspense } from "react";
 import { signIn } from "next-auth/react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { safeCallbackUrl } from "@/lib/utils";
 
 function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const registered = searchParams.get("registered") === "true";
-  const callbackUrl = searchParams.get("callbackUrl") || "/admin";
+  const queryError = searchParams.get("error");
+  // Hanya izinkan path internal agar tidak menjadi open redirect.
+  const callbackUrl = safeCallbackUrl(searchParams.get("callbackUrl"), "/admin");
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(
+    queryError === "AccountInactive"
+      ? "Akun Anda tidak aktif. Hubungi administrator."
+      : null
+  );
   const [loading, setLoading] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -29,10 +36,16 @@ function LoginForm() {
       });
 
       if (res?.error) {
-        if (res.error === "CredentialsSignin") {
+        if (res.code === "ACCOUNT_LOCKED") {
+          setError(
+            "Akun terkunci sementara karena terlalu banyak percobaan login. Coba lagi dalam 15 menit."
+          );
+        } else if (res.code === "ACCOUNT_INACTIVE") {
+          setError("Akun Anda tidak aktif. Hubungi administrator.");
+        } else if (res.error === "CredentialsSignin") {
           setError("Email atau password salah.");
         } else {
-          setError(res.error);
+          setError("Gagal masuk. Periksa email dan password Anda.");
         }
       } else {
         router.push(callbackUrl);

@@ -11,8 +11,7 @@ interface PenggunaFormProps {
     name: string;
     email: string;
     role: "SUPER_ADMIN" | "ADMIN" | "EDITOR" | "AUTHOR" | "USER" | "PEGAWAI";
-    status: "ACTIVE" | "INACTIVE";
-  };
+    status: "ACTIVE" | "INACTIVE" | "SUSPENDED";  };
 }
 
 export default function PenggunaForm({ editData }: PenggunaFormProps) {
@@ -25,7 +24,9 @@ export default function PenggunaForm({ editData }: PenggunaFormProps) {
   const [role, setRole] = useState<"SUPER_ADMIN" | "ADMIN" | "EDITOR" | "AUTHOR" | "USER" | "PEGAWAI">(
     editData?.role || "EDITOR"
   );
-  const [status, setStatus] = useState<"ACTIVE" | "INACTIVE">(editData?.status || "ACTIVE");
+  const [status, setStatus] = useState<"ACTIVE" | "INACTIVE" | "SUSPENDED">(
+    editData?.status || "ACTIVE"
+  );
 
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -142,11 +143,14 @@ export default function PenggunaForm({ editData }: PenggunaFormProps) {
           </label>
           <select
             value={status}
-            onChange={(e) => setStatus(e.target.value as "ACTIVE" | "INACTIVE")}
+            onChange={(e) =>
+                setStatus(e.target.value as "ACTIVE" | "INACTIVE" | "SUSPENDED")
+              }
             className="w-full px-3 py-2 border border-slate-200 rounded-md text-sm bg-white text-slate-900"
           >
             <option value="ACTIVE">Aktif (Dapat Login)</option>
-            <option value="INACTIVE">Nonaktif / Ditangguhkan</option>
+            <option value="INACTIVE">Nonaktif</option>
+            <option value="SUSPENDED">Ditangguhkan (Suspend)</option>
           </select>
         </div>
       </div>

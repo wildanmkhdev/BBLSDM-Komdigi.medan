@@ -3,11 +3,15 @@
 import React, { useState, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { registerApplicant } from "@/actions/auth";
+import { safeCallbackUrl } from "@/lib/utils";
 
 function RegisterForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const callbackUrl = searchParams.get("callbackUrl") || "/layanan/magang";
+  const callbackUrl = safeCallbackUrl(
+    searchParams.get("callbackUrl"),
+    "/layanan/magang"
+  );
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -100,6 +104,7 @@ function RegisterForm() {
               <input
                 type="password"
                 required
+                minLength={8}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 className="w-full px-4 py-2 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-slate-950 text-slate-950 text-sm rounded-lg"
@@ -112,6 +117,7 @@ function RegisterForm() {
               <input
                 type="password"
                 required
+                minLength={8}
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 className="w-full px-4 py-2 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-slate-950 text-slate-950 text-sm rounded-lg"

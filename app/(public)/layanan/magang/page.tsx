@@ -40,17 +40,24 @@ export default async function MagangPage() {
     ];
   }
 
-  // Check if user has an existing application
+  // Check if user has an existing application.
+  // Data hanya ditampilkan untuk pemilik email yang sedang login.
   let application = null;
-  if (session?.user?.email) {
-    application = await prisma.pendaftaranMagang.findFirst({
-      where: { email: session.user.email },
-      orderBy: { createdAt: "desc" },
-      include: {
-        proposal: true,
-        suratBalasan: true,
-      }
-    });
+  const sessionEmail = session?.user?.email?.trim().toLowerCase();
+
+  if (sessionEmail) {
+    try {
+      application = await prisma.pendaftaranMagang.findFirst({
+        where: { email: { equals: sessionEmail, mode: "insensitive" } },
+        orderBy: { createdAt: "desc" },
+        include: {
+          proposal: true,
+          suratBalasan: true,
+        },
+      });
+    } catch (error) {
+      console.error("Gagal memuat status pendaftaran magang:", error);
+    }
   }
 
   const isOpen = info?.isOpen ?? true;
@@ -74,7 +81,7 @@ export default async function MagangPage() {
       ) : !isOpen ? (
         /* If closed and has no active application */
         <section className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24">
-          <div className="bg-amber-50 rounded-2xl border border-amber-200 p-8 text-center text-amber-850 max-w-xl mx-auto">
+          <div className="bg-amber-50 rounded-2xl border border-amber-200 p-8 text-center text-amber-800 max-w-xl mx-auto">
             <svg className="w-12 h-12 mx-auto text-amber-500 mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m0-10.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.75c0 5.592 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.57-.598-3.75h-.152c-3.196 0-6.1-1.249-8.25-3.286zm0 13.036h.008v.008H12v-.008z" />
             </svg>

@@ -13,7 +13,7 @@ const getInstagramEmbedUrl = (url: string) => {
     let pathname = urlObj.pathname;
     if (!pathname.endsWith("/")) pathname += "/";
     return `https://www.instagram.com${pathname}embed/`;
-  } catch (e) {
+  } catch {
     return url;
   }
 };
@@ -22,7 +22,7 @@ const getTiktokEmbedUrl = (url: string) => {
   try {
     const match = url.match(/video\/(\d+)/);
     return match && match[1] ? `https://www.tiktok.com/embed/v2/${match[1]}` : url;
-  } catch (e) {
+  } catch {
     return url;
   }
 };
@@ -32,7 +32,7 @@ const getYoutubeEmbedUrl = (url: string) => {
     const urlObj = new URL(url);
     const videoId = urlObj.searchParams.get("v") || urlObj.pathname.split("/").pop();
     return `https://www.youtube.com/embed/${videoId}`;
-  } catch (e) {
+  } catch {
     return url;
   }
 };
@@ -144,12 +144,12 @@ export default async function MediaSosialPage() {
                  {instagramPosts.map((post, index) => (
                    <div key={`ig-${index}`} className="group bg-white rounded-xl border border-slate-100 overflow-hidden shadow-sm hover:shadow-md transition-all flex flex-col justify-between">
                      <div className="w-full bg-slate-50 relative h-[420px] overflow-hidden border-b border-slate-100">
-                       <iframe 
-                         src={getInstagramEmbedUrl(post.url)} 
-                         className="w-full h-full absolute top-0 left-0" 
-                         frameBorder="0" 
-                         scrolling="no" 
-                         allowTransparency={true}
+                       <iframe
+                         src={getInstagramEmbedUrl(post.url)}
+                         className="w-full h-full absolute top-0 left-0"
+                         title={`Postingan Instagram ${index + 1}`}
+                         frameBorder="0"
+                         scrolling="no"
                        ></iframe>
                      </div>
                      <div className="p-4 flex flex-col flex-grow">
@@ -172,12 +172,13 @@ export default async function MediaSosialPage() {
                  {tiktokPosts.map((post, index) => (
                    <div key={`tk-${index}`} className="group bg-white rounded-xl border border-slate-100 overflow-hidden shadow-sm hover:shadow-md transition-all flex flex-col justify-between">
                      <div className="w-full bg-slate-50 relative h-[420px] overflow-hidden border-b border-slate-100">
-                       <iframe 
-                         src={getTiktokEmbedUrl(post.url)} 
-                         className="w-full h-full absolute top-0 left-0" 
-                         frameBorder="0" 
-                         allowFullScreen 
-                         scrolling="no" 
+                       <iframe
+                         src={getTiktokEmbedUrl(post.url)}
+                         className="w-full h-full absolute top-0 left-0"
+                         title={`Postingan TikTok ${index + 1}`}
+                         frameBorder="0"
+                         allowFullScreen
+                         scrolling="no"
                          allow="encrypted-media"
                        ></iframe>
                      </div>

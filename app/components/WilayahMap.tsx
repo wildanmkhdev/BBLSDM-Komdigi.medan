@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useState, useRef, useCallback } from "react";
+import { useEffect, useState, useRef } from "react";
 import { MapContainer, TileLayer, Marker, Popup, GeoJSON, useMap } from "react-leaflet";
 import L from "leaflet";
+import type { Feature, FeatureCollection, Geometry } from "geojson";
 import "leaflet/dist/leaflet.css";
 import "leaflet-defaulticon-compatibility/dist/leaflet-defaulticon-compatibility.css";
 import "leaflet-defaulticon-compatibility";
@@ -40,7 +41,7 @@ function MapViewController({
 }: {
   viewMode: WilayahViewMode;
   selected: WilayahData | null;
-  geoJsonRef: React.RefObject<any>;
+  geoJsonRef: React.RefObject<L.GeoJSON | null>;
 }) {
   const map = useMap();
 
@@ -56,21 +57,29 @@ function MapViewController({
             map.flyToBounds(bounds, { padding: [36, 36], duration: 1.25 });
             return;
           }
-        } catch (e) {}
+        } catch {
+          // fallback bounds below
+        }
       }
       map.flyToBounds([[5.9, 95.1], [-3.5, 108.5]], { padding: [36, 36], duration: 1.25 });
     } else if (viewMode === "province" && selected) {
       const targetState = STATE_MAP[selected.provinsi] || selected.provinsi;
-      let matchedLayer: any = null;
+      const matchedLayers: L.GeoJSON[] = [];
 
       if (geoJsonRef.current) {
-        geoJsonRef.current.eachLayer((layer: any) => {
-          const st = layer.feature?.properties?.state;
+        geoJsonRef.current.eachLayer((layer) => {
+          const geoLayer = layer as L.GeoJSON;
+          const feature = geoLayer.feature as
+            | Feature<Geometry, { state?: string }>
+            | undefined;
+          const st = feature?.properties?.state;
           if (st === targetState || st === selected.provinsi) {
-            matchedLayer = layer;
+            matchedLayers.push(geoLayer);
           }
         });
       }
+
+      const matchedLayer = matchedLayers[0];
 
       if (matchedLayer) {
         const bounds = matchedLayer.getBounds();
@@ -133,8 +142,8 @@ export default function WilayahMap({
 }: WilayahMapProps) {
   const INDONESIA_CENTER: [number, number] = [-2.5, 118.0];
   const INDONESIA_ZOOM = 4.5;
-  const [geoJsonData, setGeoJsonData] = useState<any>(null);
-  const geoJsonRef = useRef<any>(null);
+  const [geoJsonData, setGeoJsonData] = useState<FeatureCollection | null>(null);
+  const geoJsonRef = useRef<L.GeoJSON | null>(null);
 
   // Inject CSS once on mount (cannot use <style> tag inside MapContainer)
   useEffect(() => {
@@ -154,12 +163,12 @@ export default function WilayahMap({
   useEffect(() => {
     fetch("/geojson/bblsdm-8-provinsi.geojson")
       .then((res) => res.json())
-      .then((data) => setGeoJsonData(data))
+      .then((data) => setGeoJsonData(data as FeatureCollection))
       .catch((err) => console.error("Failed to load GeoJSON:", err));
   }, []);
 
   // Dynamic GeoJSON styling function
-  const getStyle = (feature: any) => {
+  const getStyle = (feature?: Feature<Geometry, { state?: string }>) => {
     const st = feature?.properties?.state;
     const targetState = selected ? STATE_MAP[selected.provinsi] || selected.provinsi : null;
     const isThisActive = viewMode === "province" && (st === targetState || st === selected?.provinsi);
@@ -191,18 +200,22 @@ export default function WilayahMap({
     }
   };
 
-  const onEachFeature = (feature: any, layer: any) => {
+  const onEachFeature = (
+    feature: Feature<Geometry, { state?: string }>,
+    layer: L.Layer
+  ) => {
     const st = feature?.properties?.state;
     const matchedProv = wilayahList.find(
       (w) => w.provinsi === st || STATE_MAP[w.provinsi] === st
     );
 
     if (matchedProv) {
-      layer.on({
+      const vectorLayer = layer as L.Path;
+      vectorLayer.on({
         click: () => onSelect(matchedProv),
         mouseover: () => {
           if (viewMode !== "province" || selected?.provinsi !== matchedProv.provinsi) {
-            layer.setStyle({
+            vectorLayer.setStyle({
               fillOpacity: 0.35,
               fillColor: "#0ea5e9",
               color: "#0284c7",

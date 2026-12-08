@@ -1,7 +1,7 @@
 "use client";
 
-import Image from "next/image";
 import PageHeader from "@/app/components/PageHeader";
+import Image from "next/image";
 
 export default function Sejarah() {
   const timelineMilestones = [
