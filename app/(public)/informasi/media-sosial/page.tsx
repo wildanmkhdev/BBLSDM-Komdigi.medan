@@ -1,10 +1,18 @@
 import React from "react";
+import type { Metadata } from "next";
 import prisma from "@/lib/prisma";
 import PageHeader from "@/app/components/PageHeader";
 
 import { SocialMediaPost } from "@prisma/client";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
+
+export const metadata: Metadata = {
+  title: "Media Sosial Resmi",
+  description:
+    "Kanal Instagram, TikTok, dan YouTube resmi BBLSDM Komdigi Medan untuk informasi terbaru pelatihan, sertifikasi, dan literasi digital.",
+  alternates: { canonical: "/informasi/media-sosial" },
+};
 
 // ─── HELPER FUNCTIONS ────────────────────────────────────────────────────────
 const getInstagramEmbedUrl = (url: string) => {
@@ -31,7 +39,7 @@ const getYoutubeEmbedUrl = (url: string) => {
   try {
     const urlObj = new URL(url);
     const videoId = urlObj.searchParams.get("v") || urlObj.pathname.split("/").pop();
-    return `https://www.youtube.com/embed/${videoId}`;
+    return `https://www.youtube-nocookie.com/embed/${videoId}`;
   } catch {
     return url;
   }
@@ -146,10 +154,10 @@ export default async function MediaSosialPage() {
                      <div className="w-full bg-slate-50 relative h-[420px] overflow-hidden border-b border-slate-100">
                        <iframe
                          src={getInstagramEmbedUrl(post.url)}
-                         className="w-full h-full absolute top-0 left-0"
+                         className="w-full h-full absolute top-0 left-0 border-0 overflow-hidden"
                          title={`Postingan Instagram ${index + 1}`}
-                         frameBorder="0"
-                         scrolling="no"
+                         loading="lazy"
+                         referrerPolicy="strict-origin-when-cross-origin"
                        ></iframe>
                      </div>
                      <div className="p-4 flex flex-col flex-grow">
@@ -174,12 +182,12 @@ export default async function MediaSosialPage() {
                      <div className="w-full bg-slate-50 relative h-[420px] overflow-hidden border-b border-slate-100">
                        <iframe
                          src={getTiktokEmbedUrl(post.url)}
-                         className="w-full h-full absolute top-0 left-0"
+                         className="w-full h-full absolute top-0 left-0 border-0 overflow-hidden"
                          title={`Postingan TikTok ${index + 1}`}
-                         frameBorder="0"
+                         loading="lazy"
                          allowFullScreen
-                         scrolling="no"
                          allow="encrypted-media"
+                         referrerPolicy="strict-origin-when-cross-origin"
                        ></iframe>
                      </div>
                      <div className="p-4 flex flex-col flex-grow">
@@ -217,10 +225,10 @@ export default async function MediaSosialPage() {
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8">
                  <div className="lg:col-span-2 relative aspect-video w-full rounded-xl overflow-hidden bg-slate-900 shadow-inner border border-slate-100">
                     <iframe 
-                      className="w-full h-full"
+                      className="w-full h-full border-0"
                       src={getYoutubeEmbedUrl(youtubeVideo.url)} 
-                      title="YouTube video player" 
-                      frameBorder="0" 
+                      title={youtubeVideo.title || "Video YouTube BBLSDM Komdigi Medan"} 
+                      loading="lazy"
                       allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
                       referrerPolicy="strict-origin-when-cross-origin" 
                       allowFullScreen>

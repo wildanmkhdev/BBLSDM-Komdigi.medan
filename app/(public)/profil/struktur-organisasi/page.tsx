@@ -1,7 +1,13 @@
-"use client";
-
+import type { Metadata } from "next";
 import Image from "next/image";
 import PageHeader from "@/app/components/PageHeader";
+
+export const metadata: Metadata = {
+  title: "Struktur Organisasi",
+  description:
+    "Bagan hierarki resmi pimpinan, kepala bagian umum, dan kelompok jabatan fungsional BBLSDM Komdigi Medan.",
+  alternates: { canonical: "/profil/struktur-organisasi" },
+};
 
 interface Member {
   name: string;
@@ -124,7 +130,7 @@ export default function StrukturOrganisasi() {
 
   return (
     <div className="flex flex-col min-h-screen bg-white">
-      <main className="grow">
+      <div className="grow">
 
         {/* ─── Page Title Banner ─── */}
         <PageHeader
@@ -162,7 +168,7 @@ export default function StrukturOrganisasi() {
             </div>
 
             {/* Bottom note */}
-            <p className="text-[10px] text-slate-400 text-center pt-4 border-t border-slate-100 w-full">
+            <p className="text-[10px] text-slate-600 text-center pt-4 border-t border-slate-100 w-full">
               Data bersumber dari Struktur Pengurus BBLSDM Komdigi Medan · Foto menggunakan dummy sementara
             </p>
           </div>
@@ -188,14 +194,14 @@ export default function StrukturOrganisasi() {
 
             {/* Bottom note */}
             <div className="mt-16 pt-6 border-t border-slate-100 text-center">
-              <p className="text-[10px] text-slate-400">
+              <p className="text-[10px] text-slate-600">
                 Data bersumber dari Struktur Pengurus BBLSDM Komdigi Medan · Foto menggunakan dummy sementara
               </p>
             </div>
           </div>
         </section>
 
-      </main>
+      </div>
     </div>
   );
 }

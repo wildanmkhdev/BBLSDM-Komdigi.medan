@@ -20,7 +20,7 @@ export default function Navbar() {
   const navbarRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
-    if (!activeDropdown) return;
+    if (!activeDropdown && !mobileMenuOpen) return;
 
     const handleOutsideClick = (event: MouseEvent) => {
       if (navbarRef.current && !navbarRef.current.contains(event.target as Node)) {
@@ -28,11 +28,20 @@ export default function Navbar() {
       }
     };
 
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setActiveDropdown(null);
+        setMobileMenuOpen(false);
+      }
+    };
+
     document.addEventListener("click", handleOutsideClick);
+    document.addEventListener("keydown", handleKeyDown);
     return () => {
       document.removeEventListener("click", handleOutsideClick);
+      document.removeEventListener("keydown", handleKeyDown);
     };
-  }, [activeDropdown]);
+  }, [activeDropdown, mobileMenuOpen]);
 
   const menuItems: MenuItem[] = [
     { name: "Beranda", href: "/" },
@@ -92,7 +101,7 @@ export default function Navbar() {
       setScrolled(window.scrollY > 30);
     };
 
-    window.addEventListener("scroll", handleScroll);
+    window.addEventListener("scroll", handleScroll, { passive: true });
     handleScroll(); // initial call
 
     return () => window.removeEventListener("scroll", handleScroll);
@@ -125,12 +134,12 @@ export default function Navbar() {
 
   const isSolidNavbar = !isTransparentPage || scrolled;
   const brandTitleClass = isSolidNavbar ? "text-[#0b1b3d]" : "text-white";
-  const brandSubClass = "text-slate-400";
+  const brandSubClass = isSolidNavbar ? "text-slate-600" : "text-slate-200";
   const navLinkClass = (active: boolean) => {
-    if (active) return "text-[#0284c7]";
+    if (active) return isSolidNavbar ? "text-[#0369a1]" : "text-sky-300";
     return isSolidNavbar 
-      ? "text-slate-600 hover:text-[#0284c7]" 
-      : "text-slate-200 hover:text-white";
+      ? "text-slate-700 hover:text-[#0284c7]" 
+      : "text-slate-100 hover:text-white";
   };
 
   return (
@@ -156,7 +165,7 @@ export default function Navbar() {
         </Link>
 
         {/* Desktop Navigation */}
-        <nav className="hidden lg:flex lg:items-center lg:gap-1 font-sans">
+        <nav aria-label="Navigasi utama" className="hidden lg:flex lg:items-center lg:gap-1 font-sans">
           {menuItems.map((item) => {
             const hasSub = !!item.submenu;
             const active = isLinkActive(item);
@@ -182,11 +191,15 @@ export default function Navbar() {
                 className="relative"
               >
                 <button
+                  type="button"
+                  aria-expanded={activeDropdown === item.name}
+                  aria-haspopup="true"
                   onClick={() => handleDropdownToggle(item.name)}
-                  className={`relative flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold tracking-wider uppercase transition-colors duration-200 ${navLinkClass(active)}`}
+                  className={`relative flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold tracking-wider uppercase transition-colors duration-200 cursor-pointer ${navLinkClass(active)}`}
                 >
                   <span>{item.name}</span>
                   <svg
+                    aria-hidden="true"
                     className={`w-3 h-3 transition-transform duration-200 ${
                       activeDropdown === item.name ? "rotate-180" : ""
                     }`}
@@ -261,12 +274,21 @@ export default function Navbar() {
         {/* Mobile menu button */}
         <div className="flex lg:hidden">
           <button
+            type="button"
+            aria-expanded={mobileMenuOpen}
+            aria-controls="mobile-nav-drawer"
+            aria-label={mobileMenuOpen ? "Tutup menu navigasi" : "Buka menu navigasi"}
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="inline-flex items-center justify-center p-2 rounded-md text-[#0b1b3d] hover:bg-slate-100 transition-colors"
+            className={`inline-flex items-center justify-center w-11 h-11 rounded-md transition-colors cursor-pointer ${
+              isSolidNavbar
+                ? "text-[#0b1b3d] hover:bg-slate-100"
+                : "text-white hover:bg-white/15"
+            }`}
           >
-            <span className="sr-only">Buka Menu</span>
+            <span className="sr-only">{mobileMenuOpen ? "Tutup Menu" : "Buka Menu"}</span>
             {mobileMenuOpen ? (
               <svg
+                aria-hidden="true"
                 className="block w-6 h-6"
                 fill="none"
                 viewBox="0 0 24 24"
@@ -277,6 +299,7 @@ export default function Navbar() {
               </svg>
             ) : (
               <svg
+                aria-hidden="true"
                 className="block w-6 h-6"
                 fill="none"
                 viewBox="0 0 24 24"
@@ -292,11 +315,13 @@ export default function Navbar() {
 
       {/* Mobile Menu Drawer */}
       <div
+        id="mobile-nav-drawer"
+        aria-hidden={!mobileMenuOpen}
         className={`lg:hidden transition-all duration-300 ease-in-out border-b border-slate-200 overflow-hidden ${
           mobileMenuOpen ? "max-h-[85vh] opacity-100 visible" : "max-h-0 opacity-0 invisible"
         }`}
       >
-        <div className="px-4 py-3 space-y-1 bg-slate-50 max-h-[80vh] overflow-y-auto font-sans">
+        <nav aria-label="Navigasi mobile" className="px-4 py-3 space-y-1 bg-slate-50 max-h-[80vh] overflow-y-auto font-sans">
           {menuItems.map((item) => {
             const hasSub = !!item.submenu;
             const active = isLinkActive(item);
@@ -307,9 +332,9 @@ export default function Navbar() {
                 <Link
                   key={item.name}
                   href={item.href!}
-                  className={`block px-3 py-2 rounded-md text-sm font-bold tracking-wide uppercase transition-colors ${
+                  className={`flex items-center min-h-[44px] px-3 py-2 rounded-md text-sm font-bold tracking-wide uppercase transition-colors ${
                     active
-                      ? "text-[#0284c7] bg-sky-50"
+                      ? "text-[#0369a1] bg-sky-50"
                       : "text-slate-700 hover:text-[#0284c7] hover:bg-slate-100"
                   }`}
                 >
@@ -321,15 +346,18 @@ export default function Navbar() {
             return (
               <div key={item.name} className="space-y-1">
                 <button
+                  type="button"
+                  aria-expanded={isOpen}
                   onClick={() => handleDropdownToggle(item.name)}
-                  className={`flex items-center justify-between w-full px-3 py-2 rounded-md text-sm font-bold tracking-wide uppercase text-left transition-colors ${
+                  className={`flex items-center justify-between w-full min-h-[44px] px-3 py-2 rounded-md text-sm font-bold tracking-wide uppercase text-left transition-colors ${
                     active
-                      ? "text-[#0284c7] bg-sky-50"
+                      ? "text-[#0369a1] bg-sky-50"
                       : "text-slate-700 hover:text-[#0284c7] hover:bg-slate-100"
                   }`}
                 >
                   <span>{item.name}</span>
                   <svg
+                    aria-hidden="true"
                     className={`w-4 h-4 transition-transform duration-200 ${
                       isOpen ? "rotate-180" : ""
                     }`}
@@ -354,10 +382,10 @@ export default function Navbar() {
                       <Link
                         key={sub.name}
                         href={sub.href}
-                        className={`block px-3 py-2 rounded-md text-xs font-semibold ${
+                        className={`flex items-center min-h-[40px] px-3 py-2 rounded-md text-xs font-semibold ${
                           subActive
-                            ? "text-[#0284c7] bg-sky-50"
-                            : "text-slate-600 hover:text-[#0284c7] hover:bg-slate-100"
+                            ? "text-[#0369a1] bg-sky-50"
+                            : "text-slate-700 hover:text-[#0284c7] hover:bg-slate-100"
                         }`}
                       >
                         {sub.name}
@@ -371,12 +399,13 @@ export default function Navbar() {
 
           {session ? (
             <div className="pt-4 border-t border-slate-200 mt-2 space-y-2">
-              <div className="px-3 text-xs font-semibold text-slate-500 font-sans">
-                Logged in as: {session.user?.name || session.user?.email}
+              <div className="px-3 text-xs font-semibold text-slate-600 font-sans">
+                Masuk sebagai: {session.user?.name || session.user?.email}
               </div>
               <button
+                type="button"
                 onClick={() => signOut({ callbackUrl: "/" })}
-                className="w-full text-center px-3 py-2 bg-red-600 text-white text-xs font-bold uppercase rounded-md tracking-wider transition cursor-pointer font-sans"
+                className="w-full min-h-[44px] text-center px-3 py-2 bg-red-600 text-white text-xs font-bold uppercase rounded-md tracking-wider transition cursor-pointer font-sans"
               >
                 Keluar
               </button>
@@ -385,13 +414,13 @@ export default function Navbar() {
             <div className="pt-4 border-t border-slate-200 mt-2">
               <Link
                 href="/login"
-                className="block text-center px-3 py-2 bg-[#0284c7] text-white text-xs font-bold uppercase rounded-md tracking-wider transition font-sans"
+                className="flex items-center justify-center min-h-[44px] text-center px-3 py-2 bg-[#0284c7] text-white text-xs font-bold uppercase rounded-md tracking-wider transition font-sans"
               >
                 Masuk
               </Link>
             </div>
           )}
-        </div>
+        </nav>
       </div>
     </header>
   );

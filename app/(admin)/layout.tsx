@@ -21,6 +21,7 @@ const plusJakartaSans = Plus_Jakarta_Sans({
 export const metadata: Metadata = {
   title: "Admin CMS — BBLSDM Komdigi Medan",
   description: "Panel Administrasi Content Management System",
+  robots: { index: false, follow: false },
 };
 
 export default async function AdminRootLayout({
@@ -62,7 +63,7 @@ export default async function AdminRootLayout({
         {/* Sidebar */}
         <aside className="w-64 bg-[#0b1b3d] text-white flex flex-col shrink-0 shadow-xl border-r border-[#0b1b3d]/10">
           <div className="h-16 flex items-center justify-center border-b border-white/10 bg-[#0b1b3d] px-6">
-            <Image src="/logo%20komdigi.png" alt="Logo Komdigi" width={180} height={44} className="h-11 w-auto object-contain transition-transform duration-200 hover:scale-105" style={{ width: "auto" }} priority />
+            <Image src="/logo%20komdigi.png" alt="Logo Komdigi" width={180} height={44} className="h-11 w-auto object-contain transition-transform duration-200 hover:scale-105" style={{ width: "auto" }} preload />
           </div>
           <SidebarNav userRole={session?.user?.role} />
           <div className="p-4 border-t border-white/10 text-[10px] text-slate-400 font-medium tracking-wide">
@@ -93,8 +94,8 @@ export default async function AdminRootLayout({
             {/* Right Side: Notifications stub, User Card, and Logout */}
             <div className="flex items-center space-x-6">
               {/* Notifications Icon Stub */}
-              <button className="text-slate-400 hover:text-slate-600 relative p-1.5 hover:bg-slate-50 rounded-lg transition-colors cursor-pointer" title="Notifikasi">
-                <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+              <button type="button" aria-label="Notifikasi" className="text-slate-600 hover:text-slate-800 relative p-1.5 hover:bg-slate-50 rounded-lg transition-colors cursor-pointer" title="Notifikasi">
+                <svg aria-hidden="true" className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
                 </svg>
                 <span className="absolute top-1 right-1 w-2 h-2 bg-[#0284c7] rounded-full ring-2 ring-white" />

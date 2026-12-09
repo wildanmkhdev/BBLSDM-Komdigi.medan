@@ -78,20 +78,23 @@ function StarRating({
   const [hover, setHover] = useState(0);
 
   return (
-    <div className="flex items-center gap-1">
+    <div className="flex items-center gap-1" role={readOnly ? "img" : "group"} aria-label={readOnly ? `Rating ${value} dari 5 bintang` : "Pilih rating layanan"}>
       {[1, 2, 3, 4, 5].map((star) => (
         <button
           key={star}
           type="button"
           disabled={readOnly}
+          aria-label={`Beri rating ${star} dari 5 bintang`}
+          aria-pressed={!readOnly ? value >= star : undefined}
           onClick={() => onChange?.(star)}
           onMouseEnter={() => !readOnly && setHover(star)}
           onMouseLeave={() => !readOnly && setHover(0)}
-          className={`text-xl transition-colors duration-150 ${readOnly ? "cursor-default" : "cursor-pointer"}`}
+          className={`p-0.5 text-xl transition-colors duration-150 ${readOnly ? "cursor-default" : "cursor-pointer"}`}
         >
           <svg
+            aria-hidden="true"
             className={`w-5 h-5 ${
-              (hover || value) >= star ? "text-gold fill-gold" : "text-gray-200 fill-gray-200"
+              (hover || value) >= star ? "text-gold fill-gold" : "text-gray-300 fill-gray-300"
             }`}
             viewBox="0 0 24 24"
           >
@@ -186,12 +189,12 @@ export default function FeedbackPage() {
                   <form onSubmit={handleSubmit} className="space-y-5">
                     {/* Rating */}
                     <div>
-                      <label className="block text-sm font-medium text-navy mb-2">
+                      <p className="block text-sm font-medium text-navy mb-2">
                         Rating Layanan *
-                      </label>
+                      </p>
                       <StarRating value={rating} onChange={setRating} />
                       {rating === 0 && (
-                        <p className="text-xs text-text-light mt-1">
+                        <p className="text-xs text-slate-600 mt-1">
                           Klik bintang untuk memberi rating
                         </p>
                       )}

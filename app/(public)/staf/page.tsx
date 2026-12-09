@@ -141,7 +141,7 @@ export default function DaftarStafPage() {
 
   return (
     <div className="flex flex-col min-h-screen font-sans">
-      <main className="grow bg-white">
+      <div className="grow bg-white">
         {/* Banner Header */}
         <PageHeader
           title="Daftar Staf & Hierarki Jabatan"
@@ -323,7 +323,7 @@ export default function DaftarStafPage() {
                   </ul>
                 </div>
 
-                <div className="pt-2 border-t border-slate-100 text-[10px] text-slate-400 italic text-center">
+                <div className="pt-2 border-t border-slate-100 text-[10px] text-slate-600 italic text-center">
                   Data Pegawai Resmi BBLSDM Komdigi Medan
                 </div>
 
@@ -332,7 +332,7 @@ export default function DaftarStafPage() {
             </div>
           </div>
         </section>
-      </main>
+      </div>
     </div>
   );
 }

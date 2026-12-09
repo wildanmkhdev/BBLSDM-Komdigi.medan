@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import PageHeader from "@/app/components/PageHeader";
 
 export interface PengumumanItem {
@@ -23,6 +23,15 @@ export default function PengumumanList({ initialPengumuman }: PengumumanListProp
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("Semua");
   const [activeModalItem, setActiveModalItem] = useState<PengumumanItem | null>(null);
+
+  useEffect(() => {
+    if (!activeModalItem) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setActiveModalItem(null);
+    };
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [activeModalItem]);
 
   const filteredPengumuman = useMemo(() => {
     return initialPengumuman.filter((item) => {
@@ -62,15 +71,18 @@ export default function PengumumanList({ initialPengumuman }: PengumumanListProp
             
             <div className="flex flex-col sm:flex-row gap-3">
               <div className="relative w-full sm:w-72">
+                <label htmlFor="pengumuman-search" className="sr-only">Cari pengumuman</label>
                 <input
-                  type="text"
+                  id="pengumuman-search"
+                  type="search"
                   placeholder="Cari judul atau isi surat..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   className="w-full pl-9 pr-4 py-2 text-xs sm:text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0b1b3d] bg-white text-slate-800 shadow-2xs"
                 />
                 <svg
-                  className="absolute left-3 top-2.5 h-4 w-4 text-slate-400"
+                  aria-hidden="true"
+                  className="absolute left-3 top-2.5 h-4 w-4 text-slate-500"
                   fill="none"
                   viewBox="0 0 24 24"
                   stroke="currentColor"
@@ -80,7 +92,9 @@ export default function PengumumanList({ initialPengumuman }: PengumumanListProp
                 </svg>
               </div>
 
+              <label htmlFor="pengumuman-category" className="sr-only">Filter kategori pengumuman</label>
               <select
+                id="pengumuman-category"
                 value={selectedCategory}
                 onChange={(e) => setSelectedCategory(e.target.value)}
                 className="px-3 py-2 text-xs sm:text-sm border border-slate-200 rounded-lg bg-white text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0b1b3d] shadow-2xs"
@@ -110,16 +124,19 @@ export default function PengumumanList({ initialPengumuman }: PengumumanListProp
                       <span className="inline-flex items-center px-2.5 py-0.5 rounded-md text-[11px] font-semibold bg-slate-100 text-slate-700">
                         {item.category}
                       </span>
-                      <span className="text-xs text-slate-400">
+                      <span className="text-xs text-slate-600">
                         {item.date}
                       </span>
                     </div>
 
-                    <h3 
-                      onClick={() => setActiveModalItem(item)}
-                      className="text-base sm:text-lg font-bold text-[#0b1b3d] hover:text-[#0284c7] transition-colors cursor-pointer leading-snug"
-                    >
-                      {item.title}
+                    <h3 className="text-base sm:text-lg font-bold text-[#0b1b3d] leading-snug">
+                      <button
+                        type="button"
+                        onClick={() => setActiveModalItem(item)}
+                        className="text-left hover:text-[#0284c7] transition-colors cursor-pointer"
+                      >
+                        {item.title}
+                      </button>
                     </h3>
 
                     <p className="text-xs sm:text-sm text-slate-600 line-clamp-2 leading-relaxed">
@@ -129,8 +146,9 @@ export default function PengumumanList({ initialPengumuman }: PengumumanListProp
 
                   <div className="flex items-center gap-3 shrink-0 pt-3 md:pt-0 border-t md:border-t-0 border-slate-100">
                     <button
+                      type="button"
                       onClick={() => setActiveModalItem(item)}
-                      className="px-3.5 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 hover:border-slate-300 transition-all shadow-2xs"
+                      className="px-3.5 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 hover:border-slate-300 transition-all shadow-2xs cursor-pointer"
                     >
                       Baca Detail
                     </button>
@@ -175,7 +193,10 @@ export default function PengumumanList({ initialPengumuman }: PengumumanListProp
 
       {/* Modal Detail View */}
       {activeModalItem && (
-        <div 
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="pengumuman-modal-title"
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
           onClick={() => setActiveModalItem(null)}
         >
@@ -188,17 +209,19 @@ export default function PengumumanList({ initialPengumuman }: PengumumanListProp
                 <span className="inline-flex items-center rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-700 uppercase">
                   {activeModalItem.category}
                 </span>
-                <h2 className="text-xl font-extrabold text-[#0b1b3d] leading-tight">
+                <h2 id="pengumuman-modal-title" className="text-xl font-extrabold text-[#0b1b3d] leading-tight">
                   {activeModalItem.title}
                 </h2>
-                <p className="text-xs text-slate-400 font-medium">
+                <p className="text-xs text-slate-600 font-medium">
                   Diterbitkan pada: {activeModalItem.date}
                 </p>
               </div>
 
               <button
+                type="button"
+                aria-label="Tutup pengumuman"
                 onClick={() => setActiveModalItem(null)}
-                className="w-8 h-8 rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200 flex items-center justify-center font-bold text-sm shrink-0"
+                className="w-9 h-9 rounded-full bg-slate-100 text-slate-700 hover:bg-slate-200 flex items-center justify-center font-bold text-sm shrink-0 cursor-pointer"
               >
                 ✕
               </button>
@@ -223,11 +246,12 @@ export default function PengumumanList({ initialPengumuman }: PengumumanListProp
                   <span>Unduh Lampiran Resmi (PDF - {activeModalItem.fileSize || "1.0 MB"})</span>
                 </a>
               ) : (
-                <span className="text-xs text-slate-400">Tidak ada lampiran PDF.</span>
+                <span className="text-xs text-slate-600">Tidak ada lampiran PDF.</span>
               )}
               <button
+                type="button"
                 onClick={() => setActiveModalItem(null)}
-                className="w-full sm:w-auto px-5 py-2.5 text-xs font-semibold text-slate-600 border border-slate-200 rounded-lg hover:bg-slate-50"
+                className="w-full sm:w-auto px-5 py-2.5 text-xs font-semibold text-slate-700 border border-slate-200 rounded-lg hover:bg-slate-50 cursor-pointer"
               >
                 Tutup Pengumuman
               </button>

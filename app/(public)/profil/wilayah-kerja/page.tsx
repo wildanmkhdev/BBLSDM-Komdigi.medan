@@ -211,8 +211,9 @@ export default function WilayahKerjaPage() {
               {/* Reset button — shown when not in default mode */}
               {viewMode !== "default" && (
                 <button
+                  type="button"
                   onClick={handleReset}
-                  className="absolute top-3 right-3 z-10 bg-white/95 backdrop-blur-sm border border-slate-200 rounded-lg px-3 py-2 shadow-md text-[11px] font-semibold text-slate-500 hover:text-[#0284c7] transition-colors flex items-center gap-1.5"
+                  className="absolute top-3 right-3 z-10 bg-white/95 backdrop-blur-sm border border-slate-200 rounded-lg px-3 py-2 shadow-md text-[11px] font-semibold text-slate-700 hover:text-[#0284c7] transition-colors flex items-center gap-1.5 cursor-pointer"
                 >
                   <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
@@ -256,7 +257,7 @@ export default function WilayahKerjaPage() {
                     <p className="text-[9px] font-bold tracking-[0.22em] text-[#38bdf8] uppercase mb-1">
                       Pilih Wilayah Kerja
                     </p>
-                    <p className="text-[10px] text-slate-400 font-medium">
+                    <p className="text-[10px] text-slate-300 font-medium">
                       Klik provinsi atau marker peta untuk detail
                     </p>
                   </>
@@ -277,11 +278,11 @@ export default function WilayahKerjaPage() {
                     ].map((stat) => (
                       <div key={stat.label} className="bg-[#0284c7]/10 border border-[#0284c7]/20 rounded-lg px-2 py-2 text-center">
                         <p className="text-lg font-extrabold text-white leading-none">{stat.value}</p>
-                        <p className="text-[9px] text-slate-400 mt-0.5 font-medium">{stat.label}</p>
+                        <p className="text-[9px] text-slate-300 mt-0.5 font-medium">{stat.label}</p>
                       </div>
                     ))}
                   </div>
-                  <p className="text-[10px] text-slate-400 leading-relaxed mb-3">
+                  <p className="text-[10px] text-slate-300 leading-relaxed mb-3">
                     BBLSDM Komdigi Medan mengelola pengembangan SDM digital di{" "}
                     <span className="text-white font-semibold">8 provinsi</span> wilayah Sumatera, meliputi seluruh pulau Sumatera, Kepulauan Riau, dan Bangka Belitung.
                   </p>
@@ -346,25 +347,26 @@ export default function WilayahKerjaPage() {
                 <div className="px-5 py-5 border-b border-[#1e3a6e] shrink-0 bg-[#0f2147]/40">
                   {/* Regional CTA card — the primary trigger */}
                   <button
+                    type="button"
                     onClick={handleRegionalView}
-                    className="w-full flex items-center gap-3 bg-gradient-to-r from-[#0284c7]/20 to-[#0ea5e9]/10 hover:from-[#0284c7]/30 hover:to-[#0ea5e9]/20 border border-[#0284c7]/30 hover:border-[#0284c7]/60 rounded-xl px-4 py-3.5 text-left transition-all duration-200 group mb-3"
+                    className="w-full flex items-center gap-3 bg-gradient-to-r from-[#0284c7]/20 to-[#0ea5e9]/10 hover:from-[#0284c7]/30 hover:to-[#0ea5e9]/20 border border-[#0284c7]/30 hover:border-[#0284c7]/60 rounded-xl px-4 py-3.5 text-left transition-all duration-200 group mb-3 cursor-pointer"
                   >
-                    <div className="w-9 h-9 rounded-lg bg-[#0284c7]/20 group-hover:bg-[#0284c7]/30 flex items-center justify-center shrink-0 transition-colors">
+                    <div className="w-9 h-9 rounded-lg bg-[#0284c7]/20 group-hover:bg-[#0284c7]/30 flex items-center justify-center shrink-0 transition-colors text-[#38bdf8]">
                       <IconLayer />
                     </div>
                     <div className="flex-1 min-w-0">
                       <p className="text-xs font-bold text-white group-hover:text-[#38bdf8] transition-colors leading-tight">
                         Tampilkan Regional Sumatera
                       </p>
-                      <p className="text-[10px] text-slate-500 mt-0.5">
+                      <p className="text-[10px] text-slate-300 mt-0.5">
                         8 provinsi wilayah kerja sekaligus
                       </p>
                     </div>
-                    <svg className="w-4 h-4 text-slate-600 group-hover:text-[#38bdf8] transition-colors shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                    <svg aria-hidden="true" className="w-4 h-4 text-slate-300 group-hover:text-[#38bdf8] transition-colors shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                       <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
                     </svg>
                   </button>
-                  <p className="text-[10px] text-slate-500 text-center">
+                  <p className="text-[10px] text-slate-300 text-center">
                     — atau pilih provinsi dari daftar di bawah —
                   </p>
                 </div>
@@ -377,7 +379,7 @@ export default function WilayahKerjaPage() {
               >
                 {/* List header */}
                 <div className="px-5 py-2.5 sticky top-0 bg-[#0b1b3d] border-b border-[#1e3a6e] z-10">
-                  <p className="text-[9px] font-bold text-slate-400 uppercase tracking-[0.2em]">
+                  <p className="text-[9px] font-bold text-slate-300 uppercase tracking-[0.2em]">
                     Semua Wilayah Kerja — {wilayahList.length} Provinsi
                   </p>
                 </div>
@@ -391,8 +393,10 @@ export default function WilayahKerjaPage() {
                   return (
                     <button
                       key={w.provinsi}
+                      type="button"
+                      aria-pressed={isActive}
                       onClick={() => handleSelectProvince(w)}
-                      className={`w-full flex items-center gap-3 px-5 py-3 text-left transition-all duration-150 ${
+                      className={`w-full flex items-center gap-3 px-5 py-3 text-left transition-all duration-150 cursor-pointer ${
                         isActive
                           ? "bg-[#0284c7]/15 border-l-2 border-[#0284c7]"
                           : "hover:bg-white/5 border-l-2 border-transparent"
@@ -401,23 +405,23 @@ export default function WilayahKerjaPage() {
                       {/* Dot */}
                       <span
                         className={`w-2 h-2 rounded-full shrink-0 transition-colors duration-150 ${
-                          isActive ? "bg-[#38bdf8]" : "bg-slate-600"
+                          isActive ? "bg-[#38bdf8]" : "bg-slate-400"
                         }`}
                       />
                       <div className="flex-1 min-w-0">
                         <p className={`text-sm font-semibold leading-tight truncate transition-colors ${
-                          isActive ? "text-white" : "text-slate-300"
+                          isActive ? "text-white" : "text-slate-200"
                         }`}>
                           {w.provinsi}
                         </p>
                         <p className={`text-[10px] mt-0.5 transition-colors ${
-                          isActive ? "text-slate-400" : "text-slate-600"
+                          isActive ? "text-slate-200" : "text-slate-300"
                         }`}>
                           {w.kota}
                         </p>
                       </div>
-                      <span className={`transition-colors duration-150 ${
-                        isActive ? "text-[#38bdf8]" : "text-slate-600"
+                      <span aria-hidden="true" className={`transition-colors duration-150 ${
+                        isActive ? "text-[#38bdf8]" : "text-slate-400"
                       }`}>
                         <IconChevronRight />
                       </span>
@@ -431,7 +435,7 @@ export default function WilayahKerjaPage() {
           {/* Bottom note */}
           <div className="flex items-center gap-3 mt-5">
             <span className="w-1.5 h-1.5 rounded-full bg-[#0284c7] shrink-0" />
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-slate-600">
               Data wilayah kerja berdasarkan Keputusan Menteri Komunikasi dan Digital tentang Penetapan Wilayah Kerja BBLSDM. Peta menggunakan OpenStreetMap.
             </p>
           </div>

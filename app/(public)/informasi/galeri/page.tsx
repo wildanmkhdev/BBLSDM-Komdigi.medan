@@ -1,27 +1,41 @@
 import React from "react";
+import type { Metadata } from "next";
 import prisma from "@/lib/prisma";
 import GaleriList, { type GaleriItem } from "./GaleriList";
 
-import { Prisma } from "@prisma/client";
+export const revalidate = 300;
 
-export const dynamic = "force-dynamic";
+export const metadata: Metadata = {
+  title: "Galeri Kegiatan Instansi",
+  description:
+    "Dokumentasi foto kegiatan resmi, pelatihan vokasi, sertifikasi, kunjungan kerja, dan aktivitas BBLSDM Komdigi Medan.",
+  alternates: { canonical: "/informasi/galeri" },
+};
 
 export default async function GaleriPage() {
-  type GaleriAlbumWithRelations = Prisma.GaleriAlbumGetPayload<{
-    include: {
-      coverPhoto: true;
-      photos: { include: { media: true } };
-    };
-  }>;
-  let dbAlbums: GaleriAlbumWithRelations[] = [];
+  type GaleriAlbumRow = {
+    id: string;
+    title: string;
+    category: string;
+    description: string | null;
+    eventDate: Date | null;
+    coverPhoto: { publicUrl: string } | null;
+    photos: { media: { publicUrl: string } }[];
+  };
+  let dbAlbums: GaleriAlbumRow[] = [];
   try {
     dbAlbums = await prisma.galeriAlbum.findMany({
       where: { isPublished: true },
       orderBy: { eventDate: "desc" },
-      include: {
-        coverPhoto: true,
+      select: {
+        id: true,
+        title: true,
+        category: true,
+        description: true,
+        eventDate: true,
+        coverPhoto: { select: { publicUrl: true } },
         photos: {
-          include: { media: true },
+          select: { media: { select: { publicUrl: true } } },
           orderBy: { orderIndex: "asc" },
         },
       },

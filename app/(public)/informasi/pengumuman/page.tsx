@@ -1,13 +1,28 @@
 import React from "react";
+import type { Metadata } from "next";
 import prisma from "@/lib/prisma";
 import PengumumanList, { type PengumumanItem } from "./PengumumanList";
+import type { PriorityLevel } from "@prisma/client";
 
-import { Prisma } from "@prisma/client";
+export const revalidate = 300;
 
-export const dynamic = "force-dynamic";
+export const metadata: Metadata = {
+  title: "Pengumuman Resmi",
+  description:
+    "Pengumuman resmi terkait sertifikasi, rekrutmen magang, layanan publik, pelatihan, dan kebijakan BBLSDM Komdigi Medan.",
+  alternates: { canonical: "/informasi/pengumuman" },
+};
 
 export default async function PengumumanPage() {
-  let dbPengumuman: Prisma.PengumumanGetPayload<{ include: { attachment: true } }>[] = [];
+  let dbPengumuman: {
+    id: string;
+    title: string;
+    category: string;
+    content: string;
+    priority: PriorityLevel;
+    createdAt: Date;
+    attachment: { publicUrl: string; fileSize: bigint } | null;
+  }[] = [];
   try {
     dbPengumuman = await prisma.pengumuman.findMany({
       where: { isPublished: true },
@@ -15,7 +30,15 @@ export default async function PengumumanPage() {
         { priority: "asc" }, // HIGH first
         { createdAt: "desc" },
       ],
-      include: { attachment: true },
+      select: {
+        id: true,
+        title: true,
+        category: true,
+        content: true,
+        priority: true,
+        createdAt: true,
+        attachment: { select: { publicUrl: true, fileSize: true } },
+      },
     });
   } catch (error) {
     console.error("Error fetching announcements:", error);

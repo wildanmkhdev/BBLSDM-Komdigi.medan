@@ -79,11 +79,13 @@ export default function KontakPage() {
                 <form onSubmit={handleSubmit} className="space-y-4">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="space-y-1">
-                      <label className="block text-xs font-bold text-slate-700">
+                      <label htmlFor="kontak-name" className="block text-xs font-bold text-slate-700">
                         Nama Lengkap <span className="text-red-500">*</span>
                       </label>
                       <input
+                        id="kontak-name"
                         type="text"
+                        autoComplete="name"
                         required
                         placeholder="Masukkan nama Anda"
                         value={formData.name}
@@ -93,11 +95,13 @@ export default function KontakPage() {
                     </div>
 
                     <div className="space-y-1">
-                      <label className="block text-xs font-bold text-slate-700">
+                      <label htmlFor="kontak-email" className="block text-xs font-bold text-slate-700">
                         Alamat Email <span className="text-red-500">*</span>
                       </label>
                       <input
+                        id="kontak-email"
                         type="email"
+                        autoComplete="email"
                         required
                         placeholder="contoh@email.com"
                         value={formData.email}
@@ -109,11 +113,13 @@ export default function KontakPage() {
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="space-y-1">
-                      <label className="block text-xs font-bold text-slate-700">
+                      <label htmlFor="kontak-phone" className="block text-xs font-bold text-slate-700">
                         Nomor WhatsApp / Telepon
                       </label>
                       <input
+                        id="kontak-phone"
                         type="tel"
+                        autoComplete="tel"
                         placeholder="0812xxxx"
                         value={formData.phone}
                         onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
@@ -122,10 +128,11 @@ export default function KontakPage() {
                     </div>
 
                     <div className="space-y-1">
-                      <label className="block text-xs font-bold text-slate-700">
+                      <label htmlFor="kontak-subject" className="block text-xs font-bold text-slate-700">
                         Kategori Topik
                       </label>
                       <select
+                        id="kontak-subject"
                         value={formData.subject}
                         onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
                         className="w-full px-3.5 py-2 text-xs bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0284c7] focus:bg-white text-slate-800"
@@ -140,10 +147,11 @@ export default function KontakPage() {
                   </div>
 
                   <div className="space-y-1">
-                    <label className="block text-xs font-bold text-slate-700">
+                    <label htmlFor="kontak-message" className="block text-xs font-bold text-slate-700">
                       Isi Pesan <span className="text-red-500">*</span>
                     </label>
                     <textarea
+                      id="kontak-message"
                       required
                       rows={4}
                       placeholder="Tuliskan rincian pesan atau pertanyaan Anda di sini..."

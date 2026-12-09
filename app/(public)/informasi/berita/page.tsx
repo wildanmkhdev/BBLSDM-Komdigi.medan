@@ -1,17 +1,41 @@
 import React from "react";
+import type { Metadata } from "next";
 import prisma from "@/lib/prisma";
 import BeritaList, { type BeritaItem } from "./BeritaList";
 
-import { Prisma } from "@prisma/client";
+export const revalidate = 300;
 
-export const dynamic = "force-dynamic";
+export const metadata: Metadata = {
+  title: "Berita & Artikel Terkini",
+  description:
+    "Informasi liputan kegiatan resmi, kemitraan strategis, dan perkembangan program akselerasi SDM digital oleh BBLSDM Komdigi Medan.",
+  alternates: { canonical: "/informasi/berita" },
+};
 
 export default async function BeritaPage() {
-  let dbBerita: Prisma.BeritaGetPayload<{ include: { kategori: true; thumbnail: true } }>[] = [];
+  let dbBerita: {
+    id: string;
+    title: string;
+    excerpt: string | null;
+    content: string;
+    authorName: string | null;
+    publishedAt: Date | null;
+    kategori: { name: string } | null;
+    thumbnail: { publicUrl: string } | null;
+  }[] = [];
   try {
     dbBerita = await prisma.berita.findMany({
       where: { status: "PUBLISHED" },
-      include: { kategori: true, thumbnail: true },
+      select: {
+        id: true,
+        title: true,
+        excerpt: true,
+        content: true,
+        authorName: true,
+        publishedAt: true,
+        kategori: { select: { name: true } },
+        thumbnail: { select: { publicUrl: true } },
+      },
       orderBy: { publishedAt: "desc" },
     });
   } catch (error) {

@@ -187,20 +187,24 @@ export default function PelatihanList({ initialPelatihan }: PelatihanListProps) 
           <div className="flex flex-col md:flex-row gap-4 items-stretch md:items-center justify-between">
             {/* Search Input */}
             <div className="relative flex-1">
-              <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
+              <label htmlFor="pelatihan-search" className="sr-only">Cari program pelatihan</label>
+              <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none" aria-hidden="true">
                 <IconSearch />
               </div>
               <input
-                type="text"
+                id="pelatihan-search"
+                type="search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Cari nama pelatihan atau kata kunci..."
-                className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-sm text-navy placeholder:text-slate-400 focus:border-sky-accent focus:ring-2 focus:ring-sky-accent/20 outline-none transition-all duration-200 bg-slate-50/50"
+                className="w-full pl-10 pr-9 py-2.5 rounded-xl border border-slate-200 text-sm text-navy placeholder:text-slate-500 focus:border-sky-accent focus:ring-2 focus:ring-sky-accent/20 outline-none transition-all duration-200 bg-slate-50/50"
               />
               {searchQuery && (
                 <button
+                  type="button"
+                  aria-label="Hapus pencarian"
                   onClick={() => setSearchQuery("")}
-                  className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-navy"
+                  className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-500 hover:text-navy cursor-pointer"
                 >
                   <IconX />
                 </button>

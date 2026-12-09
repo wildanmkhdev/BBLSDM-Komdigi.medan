@@ -34,6 +34,7 @@ export default function HeroBanner({
   popularNewsList?: PopularNewsItem[];
 }) {
   const [currentSlide, setCurrentSlide] = useState(0);
+  const [loadedSlides, setLoadedSlides] = useState<number[]>([0]);
 
   const defaultSlides = [
     {
@@ -73,32 +74,48 @@ export default function HeroBanner({
       }))
     : defaultSlides;
 
-  // Auto play slides
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setCurrentSlide((prev) => (prev + 1) % slides.length);
-    }, 7000);
-    return () => clearInterval(timer);
-  }, [slides.length]);
-
   // Jaga agar index tidak melebihi jumlah slide saat data banner berubah.
   const activeSlideIndex = slides.length
     ? Math.min(currentSlide, slides.length - 1)
     : 0;
   const activeSlide = slides[activeSlideIndex];
 
+  // Auto play slides (menghormati preferensi reduced-motion user)
+  useEffect(() => {
+    if (slides.length <= 1) return;
+    if (typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      return;
+    }
+
+    const timer = setInterval(() => {
+      setCurrentSlide((prev) => {
+        const next = (prev + 1) % slides.length;
+        setLoadedSlides((loaded) => (loaded.includes(next) ? loaded : [...loaded, next]));
+        return next;
+      });
+    }, 7000);
+    return () => clearInterval(timer);
+  }, [slides.length]);
+
+  const goToSlide = (index: number) => {
+    setLoadedSlides((loaded) => (loaded.includes(index) ? loaded : [...loaded, index]));
+    setCurrentSlide(index);
+  };
+
   const nextSlide = () => {
-    setCurrentSlide((prev) => (prev + 1) % slides.length);
+    const next = (activeSlideIndex + 1) % slides.length;
+    goToSlide(next);
   };
 
   const prevSlide = () => {
-    setCurrentSlide((prev) => (prev - 1 + slides.length) % slides.length);
+    const prev = (activeSlideIndex - 1 + slides.length) % slides.length;
+    goToSlide(prev);
   };
 
   const defaultPopularNews = [
     {
       category: "Siaran Pers",
-      categoryColor: "text-orange-400",
+      categoryColor: "text-amber-300",
       title: "Komdigi Tegaskan Kewajiban Penyedia Layanan Internet",
       time: "sebulan lalu",
       image: "/kunker-nezar/kunker-nezar-1.jpeg",
@@ -106,7 +123,7 @@ export default function HeroBanner({
     },
     {
       category: "Siaran Pers",
-      categoryColor: "text-orange-400",
+      categoryColor: "text-amber-300",
       title: "Permintaan Masukan Publik Terhadap Peraturan Menteri",
       time: "sebulan lalu",
       image: "/kunker-nezar/kunker-nezar-2.jpeg",
@@ -114,7 +131,7 @@ export default function HeroBanner({
     },
     {
       category: "Siaran Pers",
-      categoryColor: "text-orange-400",
+      categoryColor: "text-amber-300",
       title: "Dukung Pembelajaran di 178 Sekolah Wilayah 3T",
       time: "sebulan lalu",
       image: "/kunker-nezar/kunker-nezar-3.jpeg",
@@ -122,7 +139,7 @@ export default function HeroBanner({
     },
     {
       category: "Klarifikasi Hoaks",
-      categoryColor: "text-red-500",
+      categoryColor: "text-rose-300",
       title: "[HOAKS] Sensus Ekonomi 2026 Melalui Link Terlarang",
       time: "sebulan lalu",
       image: "/logo%20komdigi.png",
@@ -133,7 +150,7 @@ export default function HeroBanner({
   const popularNews = popularNewsList.length > 0
     ? popularNewsList.map(n => ({
         category: n.kategori?.name || "Berita",
-        categoryColor: "text-[#0284c7]",
+        categoryColor: "text-sky-300",
         title: n.title,
         time: n.publishedAt ? new Date(n.publishedAt).toLocaleDateString("id-ID") : "Baru saja",
         image: n.thumbnail?.publicUrl || "/logo%20komdigi.png",
@@ -142,32 +159,43 @@ export default function HeroBanner({
     : defaultPopularNews;
 
   return (
-    <section className="relative w-full min-h-screen flex flex-col justify-between bg-slate-950 font-sans overflow-hidden">
+    <section
+      aria-roledescription="carousel"
+      aria-label="Sorotan Utama BBLSDM Komdigi Medan"
+      className="relative w-full min-h-screen flex flex-col justify-between bg-slate-950 font-sans overflow-hidden"
+    >
       
-      {/* Sliding Background Images */}
+      {/* Sliding Background Images — hanya render slide yang sudah aktif agar tidak berebut bandwidth LCP */}
       <div className="absolute inset-0 z-0">
-        {slides.map((slide, idx) => (
-          <div
-            key={idx}
-            className={`absolute inset-0 transition-all duration-1000 ease-in-out ${
-              idx === activeSlideIndex ? "opacity-90 scale-100" : "opacity-0"
-            }`}
-          >
-            <Image
-              src={slide.image}
-              alt={slide.title}
-              fill
-              priority={idx === 0}
-              sizes="100vw"
-              className="object-cover"
-            />
-          </div>
-        ))}
+        {slides.map((slide, idx) => {
+          const shouldRender = idx === activeSlideIndex || loadedSlides.includes(idx);
+          if (!shouldRender) return null;
+          return (
+            <div
+              key={idx}
+              aria-hidden={idx !== activeSlideIndex}
+              className={`absolute inset-0 transition-opacity duration-1000 ease-in-out ${
+                idx === activeSlideIndex ? "opacity-90" : "opacity-0 pointer-events-none"
+              }`}
+            >
+              <Image
+                src={slide.image}
+                alt={slide.title}
+                fill
+                preload={idx === 0}
+                fetchPriority={idx === 0 ? "high" : "low"}
+                loading={idx === 0 ? "eager" : "lazy"}
+                sizes="100vw"
+                className="object-cover"
+              />
+            </div>
+          );
+        })}
       </div>
 
       {/* Dark overlay gradients for text readability */}
-      <div className="absolute inset-0 z-[1] bg-gradient-to-t from-slate-950/60 via-slate-950/30 to-slate-950/10 pointer-events-none" />
-      <div className="absolute inset-0 z-[1] bg-gradient-to-r from-slate-950/60 via-slate-950/20 to-transparent pointer-events-none" />
+      <div className="absolute inset-0 z-[1] bg-gradient-to-t from-slate-950/75 via-slate-950/35 to-slate-950/20 pointer-events-none" />
+      <div className="absolute inset-0 z-[1] bg-gradient-to-r from-slate-950/70 via-slate-950/25 to-transparent pointer-events-none" />
 
       {/* Main Content Area */}
       <div className="relative w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 z-10 flex-grow flex items-center pt-28 pb-8">
@@ -176,7 +204,7 @@ export default function HeroBanner({
             
             {/* Category Badge */}
             <div>
-              <span className="inline-block px-3 py-1 bg-[#ff7a59] text-white text-xs font-bold uppercase rounded-md tracking-wider shadow-md">
+              <span className="inline-block px-3 py-1 bg-[#c2410c] text-white text-xs font-bold uppercase rounded-md tracking-wider shadow-md">
                 {activeSlide.accentBadge}
               </span>
             </div>
@@ -187,7 +215,7 @@ export default function HeroBanner({
             </h1>
             
             {/* Subtitle */}
-            <p className="text-sm sm:text-base md:text-lg text-slate-200 font-medium leading-relaxed max-w-2xl drop-shadow">
+            <p className="text-sm sm:text-base md:text-lg text-slate-100 font-medium leading-relaxed max-w-2xl drop-shadow">
               {activeSlide.subtitle}
             </p>
             
@@ -195,10 +223,11 @@ export default function HeroBanner({
             <div className="pt-2">
               <Link
                 href={activeSlide.ctaLink}
-                className="inline-flex items-center gap-3 text-white hover:text-sky-300 transition-colors group"
+                className="inline-flex items-center gap-3 py-1.5 text-white hover:text-sky-300 transition-colors group"
               >
-                <span className="flex items-center justify-center w-8 h-8 rounded-full border border-white/80 group-hover:border-sky-300 group-hover:bg-white/10 transition-all shrink-0">
+                <span className="flex items-center justify-center w-9 h-9 rounded-full border border-white/80 group-hover:border-sky-300 group-hover:bg-white/10 transition-all shrink-0">
                   <svg
+                    aria-hidden="true"
                     className="w-4 h-4 text-white group-hover:text-sky-300 transition-colors"
                     fill="none"
                     viewBox="0 0 24 24"
@@ -222,17 +251,23 @@ export default function HeroBanner({
         </div>
       </div>
 
-      {/* Navigation Indicators (Dots) on Right */}
-      <div className="absolute right-4 sm:right-8 top-1/2 -translate-y-1/2 z-20 hidden md:flex flex-col gap-2.5">
+      {/* Navigation Indicators (Dots) on Right — area klik nyaman ≥ 28px */}
+      <div className="absolute right-3 sm:right-6 top-1/2 -translate-y-1/2 z-20 hidden md:flex flex-col gap-1">
         {slides.map((_, idx) => (
           <button
             key={idx}
-            onClick={() => setCurrentSlide(idx)}
-            className={`w-2.5 h-2.5 rounded-full transition-all duration-300 ${
-              idx === activeSlideIndex ? "bg-white scale-125 ring-2 ring-white/50" : "bg-white/40 hover:bg-white/70"
-            }`}
-            aria-label={`Go to slide ${idx + 1}`}
-          />
+            type="button"
+            onClick={() => goToSlide(idx)}
+            aria-label={`Ke slide ${idx + 1}`}
+            aria-current={idx === activeSlideIndex ? "true" : undefined}
+            className="p-2 flex items-center justify-center cursor-pointer"
+          >
+            <span
+              className={`block w-2.5 h-2.5 rounded-full transition-all duration-300 ${
+                idx === activeSlideIndex ? "bg-white scale-125 ring-2 ring-white/50" : "bg-white/50 hover:bg-white/80"
+              }`}
+            />
+          </button>
         ))}
       </div>
 
@@ -240,27 +275,29 @@ export default function HeroBanner({
       <div className="relative w-full z-20 pb-10 pt-4 px-4 sm:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto">
           <div className="flex items-center justify-between mb-3">
-            <h2 className="text-sm font-semibold text-white/90 tracking-wide">
+            <h2 className="text-sm font-semibold text-white tracking-wide">
               Berita populer
             </h2>
             
             {/* Slide arrows */}
             <div className="flex gap-2">
               <button 
+                type="button"
                 onClick={prevSlide}
-                className="p-1.5 rounded-full bg-white/10 text-white/80 hover:bg-white/20 hover:text-white transition-colors border border-white/10"
-                aria-label="Previous Slide"
+                className="w-9 h-9 flex items-center justify-center rounded-full bg-white/15 text-white hover:bg-white/25 transition-colors border border-white/20 cursor-pointer"
+                aria-label="Slide sebelumnya"
               >
-                <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
+                <svg aria-hidden="true" className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
                 </svg>
               </button>
               <button 
+                type="button"
                 onClick={nextSlide}
-                className="p-1.5 rounded-full bg-white/10 text-white/80 hover:bg-white/20 hover:text-white transition-colors border border-white/10"
-                aria-label="Next Slide"
+                className="w-9 h-9 flex items-center justify-center rounded-full bg-white/15 text-white hover:bg-white/25 transition-colors border border-white/20 cursor-pointer"
+                aria-label="Slide berikutnya"
               >
-                <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
+                <svg aria-hidden="true" className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
                 </svg>
               </button>
@@ -272,7 +309,7 @@ export default function HeroBanner({
               <Link
                 key={idx}
                 href={news.href}
-                className="group flex items-start gap-3 p-2.5 rounded-lg bg-black/20 hover:bg-black/40 transition-all duration-300"
+                className="group flex items-start gap-3 p-2.5 rounded-lg bg-slate-950/50 backdrop-blur-[2px] hover:bg-slate-950/70 transition-all duration-300"
               >
                 {/* News Thumbnail Image */}
                 <div className="relative w-20 sm:w-24 h-14 shrink-0 rounded overflow-hidden bg-slate-800">
@@ -291,12 +328,12 @@ export default function HeroBanner({
                     {news.title}
                   </h3>
                   
-                  <div className="flex items-center gap-1.5 text-[10px] text-slate-300">
-                    <span className={`font-medium ${news.categoryColor}`}>
+                  <div className="flex items-center gap-1.5 text-[10px] text-slate-200">
+                    <span className={`font-semibold ${news.categoryColor}`}>
                       {news.category}
                     </span>
-                    <span>•</span>
-                    <span className="text-slate-400">{news.time}</span>
+                    <span aria-hidden="true">•</span>
+                    <span className="text-slate-200">{news.time}</span>
                   </div>
                 </div>
               </Link>

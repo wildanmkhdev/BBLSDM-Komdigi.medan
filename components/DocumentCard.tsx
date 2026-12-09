@@ -75,12 +75,12 @@ export default function DocumentCard({
         <div className="relative w-44 aspect-[3/4] rounded-md overflow-hidden bg-white shadow-[0_8px_20px_-6px_rgba(11,27,61,0.25)] border-l-[3px] border-l-slate-400/80 border border-slate-200/90 transition-transform duration-500 ease-out group-hover:scale-[1.03] group-hover:shadow-[0_14px_28px_-6px_rgba(2,132,199,0.3)]">
           
           {coverUrl ? (
-            <div className="relative w-full h-full bg-slate-200 animate-pulse">
+            <div className="relative w-full h-full bg-slate-100">
               <Image
                 src={coverUrl}
                 alt={`Cover ${title}`}
                 fill
-                sizes="(max-width: 768px) 150px, 200px"
+                sizes="(max-width: 768px) 176px, 200px"
                 className="object-cover"
               />
             </div>
@@ -133,10 +133,10 @@ export default function DocumentCard({
       {/* 2. BAGIAN TENGAH: Label Kategori, Tanggal, Judul, & Deskripsi */}
       <div className="flex flex-col flex-grow">
         <div className="flex items-center justify-between gap-2 mb-2">
-          <span className="inline-flex items-center rounded-md bg-sky-50 px-2.5 py-1 text-[11px] font-extrabold text-[#0284c7] uppercase tracking-wide">
+          <span className="inline-flex items-center rounded-md bg-sky-50 px-2.5 py-1 text-[11px] font-extrabold text-[#0369a1] uppercase tracking-wide">
             {category}
           </span>
-          <span className="text-[11px] font-medium text-slate-400">
+          <span className="text-[11px] font-medium text-slate-600">
             {publishDate}
           </span>
         </div>
@@ -146,7 +146,7 @@ export default function DocumentCard({
         </h3>
 
         {description && (
-          <p className="text-xs text-slate-500 line-clamp-2 mb-4 leading-relaxed">
+          <p className="text-xs text-slate-600 line-clamp-2 mb-4 leading-relaxed">
             {description}
           </p>
         )}
@@ -164,11 +164,13 @@ export default function DocumentCard({
         </div>
 
         <a
-          href={downloadUrl}
-          download
+          href={downloadUrl && downloadUrl !== "#" ? downloadUrl : undefined}
+          aria-label={`Unduh ${title}`}
+          download={downloadUrl && downloadUrl !== "#" ? true : undefined}
           className="inline-flex items-center gap-1.5 rounded-lg bg-[#0284c7] px-3.5 py-2 text-xs font-bold text-white shadow-sm transition-all duration-300 hover:bg-[#0b1b3d] hover:shadow-md active:scale-95 shrink-0"
         >
           <svg
+            aria-hidden="true"
             className="h-3.5 w-3.5"
             fill="none"
             viewBox="0 0 24 24"

@@ -1,4 +1,5 @@
 import React from "react";
+import type { Metadata } from "next";
 import PageHeader from "@/app/components/PageHeader";
 import MagangForm from "./MagangForm";
 import MagangStatusTracker from "./MagangStatusTracker";
@@ -15,9 +16,15 @@ interface Step {
 
 export const dynamic = "force-dynamic";
 
+export const metadata: Metadata = {
+  title: "Pengajuan Magang",
+  description:
+    "Formulir pendaftaran magang online, alur seleksi, dan pemantauan status pengajuan magang di BBLSDM Komdigi Medan.",
+  alternates: { canonical: "/layanan/magang" },
+};
+
 export default async function MagangPage() {
-  const session = await auth();
-  const info = await getMagangInfo();
+  const [session, info] = await Promise.all([auth(), getMagangInfo()]);
   
   // Parse procedure steps JSON
   let steps: Step[] = [];
@@ -85,7 +92,7 @@ export default async function MagangPage() {
             <svg className="w-12 h-12 mx-auto text-amber-500 mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m0-10.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.75c0 5.592 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.57-.598-3.75h-.152c-3.196 0-6.1-1.249-8.25-3.286zm0 13.036h.008v.008H12v-.008z" />
             </svg>
-            <h3 className="font-bold text-lg font-sans">Pendaftaran Magang Ditutup</h3>
+            <h2 className="font-bold text-lg font-sans">Pendaftaran Magang Ditutup</h2>
             <p className="text-sm mt-1 font-sans">Saat ini pendaftaran magang di BBLSDM Komdigi Medan sedang ditutup sementara.</p>
           </div>
         </section>
@@ -119,10 +126,10 @@ export default async function MagangPage() {
                       
                       {/* Title & Description */}
                       <div className="space-y-1">
-                        <h4 className="text-xs font-bold uppercase tracking-wider text-slate-800 font-sans">
+                        <h3 className="text-xs font-bold uppercase tracking-wider text-slate-800 font-sans">
                           {s.title}
-                        </h4>
-                        <p className="text-[11px] text-slate-400 leading-normal max-w-[150px] mx-auto">
+                        </h3>
+                        <p className="text-[11px] text-slate-600 leading-normal max-w-[150px] mx-auto">
                           {s.description}
                         </p>
                       </div>
@@ -143,8 +150,8 @@ export default async function MagangPage() {
               </div>
               
               <div className="space-y-2">
-                <h3 className="font-extrabold text-xl text-[#0b1b3d]">Mulai Pengajuan Magang</h3>
-                <p className="text-sm text-slate-500 leading-relaxed font-sans">
+                <h2 className="font-extrabold text-xl text-[#0b1b3d]">Mulai Pengajuan Magang</h2>
+                <p className="text-sm text-slate-600 leading-relaxed font-sans">
                   Silakan buat akun pendaftaran baru atau masuk menggunakan akun Anda untuk mulai mengisi formulir pendaftaran online dan memantau status seleksi berkas.
                 </p>
               </div>

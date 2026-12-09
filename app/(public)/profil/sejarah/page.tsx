@@ -1,7 +1,13 @@
-"use client";
-
+import type { Metadata } from "next";
 import PageHeader from "@/app/components/PageHeader";
 import Image from "next/image";
+
+export const metadata: Metadata = {
+  title: "Sejarah Instansi",
+  description:
+    "Perjalanan sejarah BBLSDM Komdigi Medan sejak era BP3U, BBPPKI, BBPSDMP Kominfo hingga transformasi menjadi BBLSDM Komdigi Medan.",
+  alternates: { canonical: "/profil/sejarah" },
+};
 
 export default function Sejarah() {
   const timelineMilestones = [
@@ -29,7 +35,7 @@ export default function Sejarah() {
 
   return (
     <div className="flex flex-col min-h-screen bg-white">
-      <main className="grow">
+      <div className="grow">
         {/* Banner Header */}
         <PageHeader
           title="Sejarah"
@@ -69,13 +75,14 @@ export default function Sejarah() {
                       src="/sejarah komdigi.png"
                       alt="Gedung BBLSDM Komdigi Medan 3D Model"
                       fill
+                      sizes="(max-width: 1024px) 100vw, 40vw"
                       className="object-contain p-2 group-hover:scale-105 transition-transform duration-500"
-                      priority
+                      preload
                     />
                   </div>
                   <div className="mt-3 text-center border-t border-slate-100 pt-3">
                     <p className="text-xs font-bold text-[#0b1b3d]">Gedung BBLSDM Komdigi Medan</p>
-                    <p className="text-[10px] text-slate-400 mt-0.5">Model 3D Representasi Digital Instansi</p>
+                    <p className="text-[10px] text-slate-600 mt-0.5">Model 3D Representasi Digital Instansi</p>
                   </div>
                 </div>
               </div>
@@ -112,7 +119,7 @@ export default function Sejarah() {
           </div>
         </section>
 
-      </main>
+      </div>
     </div>
   );
 }

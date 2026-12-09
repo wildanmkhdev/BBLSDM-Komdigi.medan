@@ -39,7 +39,7 @@ export default function FeaturedEventHero() {
             >
               <span>Baca Rilis Selengkapnya</span>
               <span className="w-7 h-7 rounded-full bg-red-600 flex items-center justify-center text-white group-hover:scale-110 transition-transform shadow-md">
-                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                <svg aria-hidden="true" className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
                 </svg>
               </span>

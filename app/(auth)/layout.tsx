@@ -16,6 +16,7 @@ const plusJakartaSans = Plus_Jakarta_Sans({
 export const metadata: Metadata = {
   title: "Autentikasi — BBLSDM Komdigi Medan",
   description: "Halaman Masuk dan Pendaftaran Akun",
+  robots: { index: false, follow: false },
 };
 
 export default function AuthLayout({

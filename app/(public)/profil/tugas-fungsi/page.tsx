@@ -6,6 +6,7 @@ export const metadata: Metadata = {
   title: "Tugas dan Fungsi",
   description:
     "Tugas pokok dan fungsi operasional Balai Besar Pelatihan Sumber Daya Manusia Komunikasi dan Digital (BBLSDM Komdigi) Medan berdasarkan Peraturan Menteri Komdigi No. 3 Tahun 2026.",
+  alternates: { canonical: "/profil/tugas-fungsi" },
 };
 
 export default function TugasFungsiPage() {

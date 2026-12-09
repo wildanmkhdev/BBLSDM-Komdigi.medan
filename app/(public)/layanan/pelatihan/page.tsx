@@ -1,10 +1,18 @@
 import React from "react";
+import type { Metadata } from "next";
 import prisma from "@/lib/prisma";
 import PelatihanList, { type PelatihanItem } from "./PelatihanList";
 
 import { Pelatihan } from "@prisma/client";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
+
+export const metadata: Metadata = {
+  title: "Layanan Pelatihan & Sertifikasi",
+  description:
+    "Daftar program pelatihan Digital Talent Scholarship (DTS), vokasi digital, dan sertifikasi kompetensi di BBLSDM Komdigi Medan.",
+  alternates: { canonical: "/layanan/pelatihan" },
+};
 
 export default async function PelatihanPage() {
   let dbPelatihan: Pelatihan[] = [];

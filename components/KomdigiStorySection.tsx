@@ -10,7 +10,7 @@ export default function KomdigiStorySection() {
           {/* Left Column (5/12 cols): Story Details */}
           <div className="lg:col-span-5 space-y-6">
             <div className="space-y-1">
-              <p className="text-[11px] font-bold tracking-[0.2em] text-slate-400 uppercase">
+              <p className="text-[11px] font-bold tracking-[0.2em] text-slate-600 uppercase">
                 DOKUMENTASI HARI INI
               </p>
               <h2 className="text-3xl sm:text-4xl font-black text-[#0b1b3d] tracking-tight">
@@ -23,7 +23,7 @@ export default function KomdigiStorySection() {
                 Penandatanganan Komitmen Akselerasi Talenta Digital di BBLSDM Komdigi Medan
               </h3>
 
-              <p className="text-sm text-slate-500 leading-relaxed">
+              <p className="text-sm text-slate-600 leading-relaxed">
                 Momen Wakil Menteri Komunikasi dan Digital (Wamenkomdigi) Nezar Patria menandatangani prasasti komitmen kunjungan kerja di BBLSDM Komdigi Medan. Kunjungan ini menandai penguatan sinergi pengembangan SDM digital berkualitas di wilayah Sumatera Utara dan 8 provinsi wilayah kerja balai.
               </p>
             </div>
@@ -35,7 +35,7 @@ export default function KomdigiStorySection() {
               >
                 <span>Lihat Dokumentasi Kunker</span>
                 <span className="w-6 h-6 rounded-full bg-red-600 flex items-center justify-center text-white group-hover:scale-110 transition-transform shadow-sm">
-                  <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                  <svg aria-hidden="true" className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
                   </svg>
                 </span>
@@ -64,7 +64,7 @@ export default function KomdigiStorySection() {
                   aria-label="Unduh foto dokumentasi"
                   className="absolute top-4 right-4 w-9 h-9 rounded-full bg-[#0284c7] hover:bg-[#0b1b3d] text-white flex items-center justify-center shadow-lg transition-colors duration-200"
                 >
-                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <svg aria-hidden="true" className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
                   </svg>
                 </a>
@@ -78,7 +78,7 @@ export default function KomdigiStorySection() {
                 >
                   <span>Lihat Foto Penuh</span>
                   <span className="w-5 h-5 rounded-full bg-red-600 flex items-center justify-center text-white group-hover:scale-110 transition-transform shadow-xs">
-                    <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                    <svg aria-hidden="true" className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
                       <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
                     </svg>
                   </span>

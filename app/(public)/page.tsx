@@ -7,7 +7,16 @@ import nextDynamic from "next/dynamic";
 
 const FeaturedEventHero = nextDynamic(() => import("@/components/FeaturedEventHero"));
 const HomeContactForm = nextDynamic(() => import("@/components/HomeContactForm"));
-import { Banner, Media } from "@prisma/client";
+
+type BannerRow = {
+  id: string;
+  accentBadge: string;
+  title: string;
+  subtitle: string;
+  ctaText: string;
+  ctaLink: string;
+  image: { publicUrl: string } | null;
+};
 
 type PopularNewsRow = {
   id: string;
@@ -28,24 +37,29 @@ type NewsListRow = {
   thumbnail: { publicUrl: string } | null;
   kategori: { name: string } | null;
 };
-export const dynamic = "force-dynamic";
+
+export const revalidate = 300;
 
 export default async function Home() {
-  // 1. Fetch active banners from DB
-  let dbBanners: (Banner & { image: Media | null })[] = [];
-  try {
-    dbBanners = await prisma.banner.findMany({
+  const [bannersResult, popularResult, latestResult] = await Promise.allSettled([
+    prisma.banner.findMany({
       where: { isActive: true },
-      include: { image: true },
       orderBy: { orderIndex: "asc" },
-    });
-  } catch (e) {
-    console.error("Error fetching banners:", e);
-  }
-
-  // 2. Fetch popular news for Hero overlay
-  let dbPopularNews: PopularNewsRow[] = [];  try {
-    dbPopularNews = await prisma.berita.findMany({
+      select: {
+        id: true,
+        accentBadge: true,
+        title: true,
+        subtitle: true,
+        ctaText: true,
+        ctaLink: true,
+        image: {
+          select: {
+            publicUrl: true,
+          },
+        },
+      },
+    }),
+    prisma.berita.findMany({
       where: { status: "PUBLISHED" },
       orderBy: { viewCount: "desc" },
       take: 4,
@@ -66,14 +80,8 @@ export default async function Home() {
           },
         },
       },
-    });
-  } catch (e) {
-    console.error("Error fetching popular news:", e);
-  }
-
-  // 3. Fetch latest news list for news section
-  let dbNewsList: NewsListRow[] = [];  try {
-    dbNewsList = await prisma.berita.findMany({
+    }),
+    prisma.berita.findMany({
       where: { status: "PUBLISHED" },
       orderBy: { publishedAt: "desc" },
       take: 4,
@@ -94,9 +102,25 @@ export default async function Home() {
           },
         },
       },
-    });
-  } catch (e) {
-    console.error("Error fetching latest news:", e);
+    }),
+  ]);
+
+  const dbBanners: BannerRow[] =
+    bannersResult.status === "fulfilled" ? bannersResult.value : [];
+  if (bannersResult.status === "rejected") {
+    console.error("Error fetching banners:", bannersResult.reason);
+  }
+
+  const dbPopularNews: PopularNewsRow[] =
+    popularResult.status === "fulfilled" ? popularResult.value : [];
+  if (popularResult.status === "rejected") {
+    console.error("Error fetching popular news:", popularResult.reason);
+  }
+
+  const dbNewsList: NewsListRow[] =
+    latestResult.status === "fulfilled" ? latestResult.value : [];
+  if (latestResult.status === "rejected") {
+    console.error("Error fetching latest news:", latestResult.reason);
   }
 
   // Fallback news list if DB is empty
@@ -147,8 +171,7 @@ export default async function Home() {
     : defaultNewsList;
 
   return (
-    <>
-      <main className="flex-grow">
+    <div className="flex-grow">
         {/* Hero Sections */}
         <HeroBanner
           initialSlides={dbBanners}
@@ -165,18 +188,18 @@ export default async function Home() {
             {/* Header section similar to komdigi.go.id */}
             <div className="flex flex-col md:flex-row md:items-end justify-between mb-10 pb-4 border-b border-slate-200">
               <div className="space-y-1">
-                <h2 className="text-xs font-bold tracking-widest text-[#0284c7] uppercase">Kilas Informasi</h2>
-                <p className="text-2xl font-extrabold tracking-tight text-[#0b1b3d] sm:text-3xl">
+                <p className="text-xs font-bold tracking-widest text-[#0369a1] uppercase">Kilas Informasi</p>
+                <h2 className="text-2xl font-extrabold tracking-tight text-[#0b1b3d] sm:text-3xl">
                   Berita Terkini &amp; Pengumuman
-                </p>
+                </h2>
               </div>
               <div className="mt-4 md:mt-0">
                 <Link
                   href="/informasi/berita"
-                  className="inline-flex items-center gap-1 text-xs font-bold uppercase tracking-wider text-[#0284c7] hover:underline"
+                  className="inline-flex items-center gap-1 py-1 text-xs font-bold uppercase tracking-wider text-[#0369a1] hover:underline"
                 >
                   Lihat Semua Berita 
-                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
+                  <svg aria-hidden="true" className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
                   </svg>
                 </Link>
@@ -200,23 +223,23 @@ export default async function Home() {
                   </div>
                   <div className="p-6 space-y-3">
                     <div className="flex items-center gap-3">
-                      <span className="inline-flex px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-sky-50 text-[#0284c7] border border-sky-100">
+                      <span className="inline-flex px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-sky-50 text-[#0369a1] border border-sky-100">
                         {newsList[0].category}
                       </span>
-                      <span className="text-xs text-slate-400 font-medium">{newsList[0].date}</span>
+                      <span className="text-xs text-slate-600 font-medium">{newsList[0].date}</span>
                     </div>
                     
                     <h3 className="text-lg font-bold text-[#0b1b3d] group-hover:text-[#0284c7] transition-colors leading-snug">
                       {newsList[0].title}
                     </h3>
                     
-                    <p className="text-sm text-slate-500 leading-relaxed line-clamp-3">
+                    <p className="text-sm text-slate-600 leading-relaxed line-clamp-3">
                       {newsList[0].desc}
                     </p>
                     
-                    <div className="pt-2 flex items-center text-xs font-bold text-[#0284c7] group-hover:underline">
+                    <div className="pt-2 flex items-center text-xs font-bold text-[#0369a1] group-hover:underline">
                       Baca Selengkapnya
-                      <svg className="w-3.5 h-3.5 ml-1" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
+                      <svg aria-hidden="true" className="w-3.5 h-3.5 ml-1" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
                         <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
                       </svg>
                     </div>
@@ -232,7 +255,7 @@ export default async function Home() {
                     className="flex flex-col sm:flex-row gap-4 border-b border-slate-200/60 pb-6 last:border-0 last:pb-0"
                   >
                     {/* Small Image */}
-                    <Link href={item.href} className="group block shrink-0 w-full sm:w-28 aspect-[4/3] rounded-lg overflow-hidden bg-slate-100 relative">
+                    <Link href={item.href} aria-label={item.title} className="group block shrink-0 w-full sm:w-28 aspect-[4/3] rounded-lg overflow-hidden bg-slate-100 relative">
                       <Image
                         src={item.image}
                         alt={item.title}
@@ -246,21 +269,21 @@ export default async function Home() {
                     <div className="flex-1 flex flex-col justify-between py-0.5">
                       <div className="space-y-1">
                         <div className="flex items-center gap-2">
-                          <span className="text-[9px] font-bold uppercase tracking-wider text-slate-400">
+                          <span className="text-[10px] font-bold uppercase tracking-wider text-slate-600">
                             {item.category}
                           </span>
-                          <span className="text-[10px] text-slate-400">•</span>
-                          <span className="text-[10px] text-slate-400 font-medium">{item.date}</span>
+                          <span aria-hidden="true" className="text-[10px] text-slate-500">•</span>
+                          <span className="text-[10px] text-slate-600 font-medium">{item.date}</span>
                         </div>
-                        <h4 className="text-sm font-bold text-[#0b1b3d] hover:text-[#0284c7] leading-snug transition-colors line-clamp-2">
+                        <h3 className="text-sm font-bold text-[#0b1b3d] hover:text-[#0284c7] leading-snug transition-colors line-clamp-2">
                           <Link href={item.href}>{item.title}</Link>
-                        </h4>
+                        </h3>
                       </div>
                       
                       <div className="mt-2">
-                        <Link href={item.href} className="inline-flex items-center text-[11px] font-bold text-[#0284c7] hover:underline">
+                        <Link href={item.href} className="inline-flex items-center py-0.5 text-[11px] font-bold text-[#0369a1] hover:underline">
                           Selengkapnya
-                          <svg className="w-3 h-3 ml-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
+                          <svg aria-hidden="true" className="w-3 h-3 ml-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
                             <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
                           </svg>
                         </Link>
@@ -288,8 +311,8 @@ export default async function Home() {
         <section id="kontak" className="py-24 bg-white border-t border-slate-200/60">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="text-center mb-16">
-              <h2 className="text-sm font-bold tracking-widest text-[#0284c7] uppercase mb-2">Layanan Bantuan</h2>
-              <h3 className="text-3xl font-extrabold text-[#0b1b3d] sm:text-4xl tracking-tight">Hubungi Kami</h3>
+              <p className="text-sm font-bold tracking-widest text-[#0369a1] uppercase mb-2">Layanan Bantuan</p>
+              <h2 className="text-3xl font-extrabold text-[#0b1b3d] sm:text-4xl tracking-tight">Hubungi Kami</h2>
               <p className="mt-4 text-slate-600 max-w-2xl mx-auto text-sm sm:text-base">
                 Punya pertanyaan seputar program pelatihan, magang, atau kerja sama? Tim BBLSDM Komdigi Medan siap membantu Anda dengan layanan yang cepat dan responsif.
               </p>
@@ -300,7 +323,7 @@ export default async function Home() {
               {/* Contact Info (Left Column) */}
               <div className="lg:col-span-5 space-y-8 h-full">
                 <div className="bg-slate-50 p-8 sm:p-10 rounded-3xl border border-slate-100 shadow-sm h-full">
-                   <h4 className="text-xl font-bold text-[#0b1b3d] mb-8 border-b border-slate-200/80 pb-4">Informasi Kontak</h4>
+                   <h3 className="text-xl font-bold text-[#0b1b3d] mb-8 border-b border-slate-200/80 pb-4">Informasi Kontak</h3>
                    
                    <div className="space-y-8">
                       <a 
@@ -310,48 +333,48 @@ export default async function Home() {
                         title="Buka lokasi kantor di Google Maps"
                         className="flex items-start gap-4 group"
                       >
-                        <div className="shrink-0 p-3 bg-white rounded-xl text-slate-500 border border-slate-200">
-                          <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.5">
+                        <div className="shrink-0 p-3 bg-white rounded-xl text-slate-600 border border-slate-200">
+                          <svg aria-hidden="true" className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.5">
                             <path strokeLinecap="round" strokeLinejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
                             <path strokeLinecap="round" strokeLinejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
                           </svg>
                         </div>
                         <div>
-                          <p className="text-sm font-semibold text-slate-800 mb-1 flex items-center gap-1.5">
+                          <p className="text-sm font-semibold text-slate-800 mb-1 flex items-center gap-1.5 group-hover:text-[#0284c7] transition-colors">
                             Alamat Kantor
-                            <svg className="w-3.5 h-3.5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+                            <svg aria-hidden="true" className="w-3.5 h-3.5 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
                               <path strokeLinecap="round" strokeLinejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
                             </svg>
                           </p>
-                          <p className="text-sm text-slate-500 leading-relaxed">
+                          <p className="text-sm text-slate-600 leading-relaxed">
                             Jl. Tombak No. 24, Sidorejo Hilir, Kec. Medan Tembung, Kota Medan, Sumatera Utara 20222
                           </p>
                         </div>
                       </a>
 
-                     <div className="flex items-start gap-4">
-                       <div className="shrink-0 p-3 bg-white rounded-xl text-slate-500 border border-slate-200">
-                         <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.5">
+                     <a href="tel:0617367375" className="flex items-start gap-4 group">
+                       <div className="shrink-0 p-3 bg-white rounded-xl text-slate-600 border border-slate-200">
+                         <svg aria-hidden="true" className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.5">
                            <path strokeLinecap="round" strokeLinejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
                          </svg>
                        </div>
                        <div>
-                         <p className="text-sm font-semibold text-slate-800 mb-1">Telepon</p>
-                         <p className="text-sm text-slate-500">(061) 7367375</p>
+                         <p className="text-sm font-semibold text-slate-800 mb-1 group-hover:text-[#0284c7] transition-colors">Telepon</p>
+                         <p className="text-sm text-slate-600">(061) 7367375</p>
                        </div>
-                     </div>
+                     </a>
 
-                     <div className="flex items-start gap-4">
-                       <div className="shrink-0 p-3 bg-white rounded-xl text-slate-500 border border-slate-200">
-                         <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.5">
+                     <a href="mailto:bblsdm.medan@komdigi.go.id" className="flex items-start gap-4 group">
+                       <div className="shrink-0 p-3 bg-white rounded-xl text-slate-600 border border-slate-200">
+                         <svg aria-hidden="true" className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.5">
                            <path strokeLinecap="round" strokeLinejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
                          </svg>
                        </div>
                        <div>
-                         <p className="text-sm font-semibold text-slate-800 mb-1">Email Resmi</p>
-                         <p className="text-sm text-slate-500">bblsdm.medan@komdigi.go.id</p>
+                         <p className="text-sm font-semibold text-slate-800 mb-1 group-hover:text-[#0284c7] transition-colors">Email Resmi</p>
+                         <p className="text-sm text-slate-600">bblsdm.medan@komdigi.go.id</p>
                        </div>
-                     </div>
+                     </a>
                    </div>
                 </div>
               </div>
@@ -363,7 +386,6 @@ export default async function Home() {
           </div>
         </section>
 
-      </main>
-    </>
+    </div>
   );
 }

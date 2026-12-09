@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState, useRef, useMemo } from "react";
 import { MapContainer, TileLayer, Marker, Popup, GeoJSON, useMap } from "react-leaflet";
 import L from "leaflet";
 import type { Feature, FeatureCollection, Geometry } from "geojson";
@@ -117,10 +117,6 @@ function createCustomIcon(isActive: boolean, isRegional: boolean) {
         }
         <div style="position:relative;z-index:10;width:${size}px;height:${size}px;background:${color};border:${border};border-radius:50%;box-shadow:${glow};transition:all 0.25s cubic-bezier(0.4,0,0.2,1);"></div>
       </div>
-      <style>
-        @keyframes map-pulse{0%{transform:scale(0.5);opacity:1;}100%{transform:scale(2.1);opacity:0;}}
-        @keyframes map-pulse-soft{0%{transform:scale(0.6);opacity:0.8;}100%{transform:scale(1.8);opacity:0;}}
-      </style>
     `,
     iconSize: [32, 32],
     iconAnchor: [16, 16],
@@ -145,6 +141,16 @@ export default function WilayahMap({
   const [geoJsonData, setGeoJsonData] = useState<FeatureCollection | null>(null);
   const geoJsonRef = useRef<L.GeoJSON | null>(null);
 
+  // Memoize 3 marker icon variants so Leaflet does not recreate icons on every render
+  const markerIcons = useMemo(
+    () => ({
+      default: createCustomIcon(false, false),
+      regional: createCustomIcon(false, true),
+      active: createCustomIcon(true, false),
+    }),
+    []
+  );
+
   // Inject CSS once on mount (cannot use <style> tag inside MapContainer)
   useEffect(() => {
     const id = "wilayah-map-styles";
@@ -154,6 +160,8 @@ export default function WilayahMap({
       style.textContent = `
         .grayscale-tile { filter: grayscale(100%) brightness(1.05); }
         .leaflet-container { background: #e8ecf0; }
+        @keyframes map-pulse{0%{transform:scale(0.5);opacity:1;}100%{transform:scale(2.1);opacity:0;}}
+        @keyframes map-pulse-soft{0%{transform:scale(0.6);opacity:0.8;}100%{transform:scale(1.8);opacity:0;}}
       `;
       document.head.appendChild(style);
     }
@@ -239,7 +247,7 @@ export default function WilayahMap({
     >
       {/* Tile layer — grayscale when default, normal otherwise */}
       <TileLayer
-        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+        attribution='&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>'
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
       />
 
@@ -261,11 +269,16 @@ export default function WilayahMap({
       {wilayahList.map((w) => {
         const isActive = viewMode === "province" && selected?.provinsi === w.provinsi;
         const isRegional = viewMode === "regional";
+        const icon = isActive
+          ? markerIcons.active
+          : isRegional
+          ? markerIcons.regional
+          : markerIcons.default;
         return (
           <Marker
             key={w.provinsi}
             position={[w.lat, w.lng]}
-            icon={createCustomIcon(isActive, isRegional)}
+            icon={icon}
             eventHandlers={{ click: () => onSelect(w) }}
           >
             <Popup className="custom-popup">

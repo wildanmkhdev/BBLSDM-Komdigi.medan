@@ -160,8 +160,10 @@ export default function FAQPage() {
       <section className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
         {/* Search */}
         <div className="relative mb-8">
+          <label htmlFor="faq-search" className="sr-only">Cari pertanyaan FAQ</label>
           <svg
-            className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-text-light"
+            aria-hidden="true"
+            className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-500"
             fill="none"
             viewBox="0 0 24 24"
             stroke="currentColor"
@@ -170,7 +172,8 @@ export default function FAQPage() {
             <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
           </svg>
           <input
-            type="text"
+            id="faq-search"
+            type="search"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Cari pertanyaan..."
@@ -179,18 +182,21 @@ export default function FAQPage() {
         </div>
 
         {/* Category tabs */}
-        <div className="flex flex-wrap gap-2 mb-10">
+        <div className="flex flex-wrap gap-2 mb-10" role="tablist" aria-label="Kategori FAQ">
           {faqCategories.map((cat) => (
             <button
               key={cat.id}
+              type="button"
+              role="tab"
+              aria-selected={activeCategory === cat.id}
               onClick={() => {
                 setActiveCategory(cat.id);
                 setOpenId(null);
               }}
-              className={`px-4 py-2 rounded-full text-sm font-medium transition-all duration-200 ${
+              className={`px-4 py-2 rounded-full text-sm font-medium transition-all duration-200 cursor-pointer ${
                 activeCategory === cat.id
                   ? "bg-navy text-white shadow-md"
-                  : "bg-offwhite text-text-muted hover:bg-navy/5 hover:text-navy border border-gray-200"
+                  : "bg-offwhite text-slate-700 hover:bg-navy/5 hover:text-navy border border-gray-200"
               }`}
             >
               {cat.label}
@@ -206,13 +212,17 @@ export default function FAQPage() {
               className="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden transition-all duration-200 hover:shadow-md"
             >
               <button
+                type="button"
+                aria-expanded={openId === faq.id}
+                aria-controls={`faq-panel-${faq.id}`}
                 onClick={() => setOpenId(openId === faq.id ? null : faq.id)}
-                className="w-full flex items-center justify-between gap-4 px-6 py-4 text-left"
+                className="w-full flex items-center justify-between gap-4 px-6 py-4 text-left cursor-pointer"
               >
                 <span className="font-medium text-navy text-[15px] leading-snug">
                   {faq.question}
                 </span>
                 <svg
+                  aria-hidden="true"
                   className={`w-5 h-5 text-sky-accent shrink-0 transition-transform duration-300 ${
                     openId === faq.id ? "rotate-180" : ""
                   }`}
@@ -227,13 +237,14 @@ export default function FAQPage() {
 
               {/* Answer */}
               <div
+                id={`faq-panel-${faq.id}`}
                 className={`overflow-hidden transition-all duration-300 ease-in-out ${
                   openId === faq.id ? "max-h-96 opacity-100" : "max-h-0 opacity-0"
                 }`}
               >
                 <div className="px-6 pb-5">
                   <div className="h-px bg-gray-100 mb-4" />
-                  <p className="text-sm text-text-muted leading-relaxed">
+                  <p className="text-sm text-slate-600 leading-relaxed">
                     {faq.answer}
                   </p>
                 </div>
@@ -254,8 +265,8 @@ export default function FAQPage() {
 
         {/* Contact CTA */}
         <div className="mt-12 bg-linear-to-br from-navy to-navy-light rounded-2xl p-8 text-center text-white">
-          <h3 className="text-xl font-bold mb-2">Masih ada pertanyaan?</h3>
-          <p className="text-white/70 mb-6 text-sm">
+          <h2 className="text-xl font-bold mb-2">Masih ada pertanyaan?</h2>
+          <p className="text-white/85 mb-6 text-sm">
             Hubungi kami langsung atau kirimkan masukan melalui halaman Feedback.
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
@@ -265,12 +276,12 @@ export default function FAQPage() {
             >
               Hubungi Kami
             </Link>
-            <a
+            <Link
               href="/layanan/feedback"
               className="px-6 py-2.5 bg-sky-accent/20 text-white font-medium text-sm rounded-lg hover:bg-sky-accent/30 transition-colors"
             >
               Kirim Feedback
-            </a>
+            </Link>
           </div>
         </div>
       </section>

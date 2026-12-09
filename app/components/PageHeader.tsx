@@ -28,36 +28,46 @@ export default function PageHeader({
 
       <div className={`relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 ${className}`}>
         {/* Breadcrumb */}
-        <nav className="flex items-center gap-2 text-sm mb-4">
-          {breadcrumbs.map((crumb, i) => (
-            <span key={i} className="flex items-center gap-2">
-              {i > 0 && (
-                <svg
-                  className="w-3.5 h-3.5 text-white/30"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  strokeWidth={2}
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M9 5l7 7-7 7"
-                  />
-                </svg>
-              )}
-              {crumb.href ? (
-                <Link
-                  href={crumb.href}
-                  className="text-white/60 hover:text-sky-accent transition-colors duration-200"
-                >
-                  {crumb.label}
-                </Link>
-              ) : (
-                <span className="text-white/90 font-medium">{crumb.label}</span>
-              )}
-            </span>
-          ))}
+        <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-sm mb-4">
+          {breadcrumbs.map((crumb, i) => {
+            const isLast = i === breadcrumbs.length - 1;
+            const hasValidLink = Boolean(crumb.href && crumb.href !== "#");
+            return (
+              <span key={i} className="flex items-center gap-2">
+                {i > 0 && (
+                  <svg
+                    aria-hidden="true"
+                    className="w-3.5 h-3.5 text-white/50 shrink-0"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    strokeWidth={2}
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      d="M9 5l7 7-7 7"
+                    />
+                  </svg>
+                )}
+                {hasValidLink ? (
+                  <Link
+                    href={crumb.href!}
+                    className="text-white/80 hover:text-sky-accent transition-colors duration-200 py-0.5"
+                  >
+                    {crumb.label}
+                  </Link>
+                ) : (
+                  <span
+                    aria-current={isLast ? "page" : undefined}
+                    className={isLast ? "text-white font-medium" : "text-white/80"}
+                  >
+                    {crumb.label}
+                  </span>
+                )}
+              </span>
+            );
+          })}
         </nav>
 
         {/* Title */}
@@ -65,7 +75,7 @@ export default function PageHeader({
           {title}
         </h1>
         {subtitle && (
-          <p className="mt-3 text-lg text-white/70 max-w-2xl">{subtitle}</p>
+          <p className="mt-3 text-base sm:text-lg text-white/85 max-w-2xl">{subtitle}</p>
         )}
       </div>
 
